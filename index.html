@@ -912,28 +912,113 @@ draw();list();go("home");
     opacity: 1;
     filter: drop-shadow(0 0 6px color-mix(in srgb, var(--g) 55%, transparent));
   }
-  .ir {
-    justify-content: flex-start !important;
-    gap: 12px;
-    transition: background .14s ease, padding-left .14s ease, border-color .14s ease;
+
+  .wf-grid-host {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin-top: 10px;
   }
-  .ir .wf-row-ico {
-    width: 24px;
-    height: 24px;
-    flex: none;
+  @media (min-width: 768px) {
+    main {
+      max-width: 980px !important;
+    }
+    .wf-grid-host {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+
+  .wf-grid-host > .ir {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    text-align: center !important;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    padding: 12px 10px !important;
+    gap: 8px;
+    background: var(--p-strong) !important;
+    border: 1px solid var(--l) !important;
+    border-radius: var(--q-radius, 14px) !important;
+    overflow: hidden;
+    transition: border-color .15s ease, transform .12s ease;
+  }
+  .wf-grid-host > .ir:hover,
+  .wf-grid-host > .ir:active {
+    border-color: var(--g) !important;
+    transform: translateY(-1px);
+  }
+  .wf-grid-host > .ir.wf-hide {
+    display: none !important;
+  }
+
+  .wf-thumb-box {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+  }
+  .wf-thumb-box img {
+    max-width: 82%;
+    max-height: 82%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .45));
+  }
+  .wf-thumb-box svg {
+    width: 44%;
+    height: 44%;
+    max-width: 58px;
+    max-height: 58px;
     color: var(--g);
-    opacity: .92;
+    opacity: .9;
   }
-  .ir:hover,
-  .ir:active {
-    padding-left: 16px;
-    border-bottom-color: color-mix(in srgb, var(--g) 45%, var(--l));
+  .wf-tile-name {
+    width: 100%;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--t);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .wf-more-btn {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 4px;
+    padding: 10px 14px !important;
+    background: var(--p-strong) !important;
+    border: 1px solid var(--g) !important;
+    border-radius: 999px !important;
+    color: var(--g) !important;
+    font-weight: 600;
+    text-align: center;
   }
 </style>
 
 <script id="wf-icons-js">
 (() => {
   const NS = ["ht", "tp://", "www.", "w3", ".org", "/2000/svg"].join("");
+  const CDN = ["ht", "tps://", "cdn.", "jsdelivr", ".net", "/npm/warframe-items@latest/data/"].join("");
+  const ARCHIVOS = [
+    "Warframes.json",
+    "Primary.json",
+    "Secondary.json",
+    "Melee.json",
+    "Archwing.json",
+    "Pets.json",
+    "Sentinels.json",
+    "Mods.json",
+    "Arcanes.json",
+  ];
+
   const GLIFOS = [
     [
       /warframe/i,
@@ -969,12 +1054,24 @@ draw();list();go("home");
     ],
   ];
 
-  function crearSvg(paths, clase) {
+  const imgMap = new Map();
+  let claveActual = "";
+  let limiteActual = 0;
+
+  const esPC = () => window.matchMedia("(min-width: 768px)").matches;
+  const pasoPagina = () => (esPC() ? 16 : 8);
+  const norm = (s) =>
+    String(s || "")
+      .replace(/<ARCHWING>\s*/gi, "")
+      .replace(/[›>»]+$/g, "")
+      .trim()
+      .toLowerCase();
+
+  function crearSvg(paths) {
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("fill", "currentColor");
     svg.setAttribute("aria-hidden", "true");
-    if (clase) svg.setAttribute("class", clase);
     svg.setAttribute("data-wf", "1");
     svg.innerHTML = paths;
     return svg;
@@ -982,37 +1079,136 @@ draw();list();go("home");
 
   function buscarGlifo(texto) {
     const found = GLIFOS.find(([re]) => re.test(texto || ""));
-    return found ? found[1] : null;
+    return found ? found[1] : GLIFOS[0][1];
   }
 
-  function actualizarIconos() {
+  async function cargarImagenesWFCD() {
+    for (const file of ARCHIVOS) {
+      try {
+        const res = await fetch(CDN + "json/" + file);
+        if (!res.ok) continue;
+        const list = await res.json();
+        if (!Array.isArray(list)) continue;
+        for (const it of list) {
+          if (!it || !it.imageName) continue;
+          const k = norm(it.name);
+          if (k && !imgMap.has(k)) {
+            imgMap.set(k, CDN + "img/" + it.imageName);
+          }
+        }
+      } catch (_) {}
+    }
+    pintarGrilla();
+  }
+
+  function decorarCasilla(fila, glifoPaths) {
+    if (fila.dataset.wfTile === "1") {
+      const box = fila.querySelector(".wf-thumb-box");
+      const url = imgMap.get(fila.dataset.wfKey || "");
+      if (box && url && !box.querySelector("img")) {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = fila.dataset.wfName || "";
+        img.loading = "lazy";
+        img.onerror = () => {
+          img.remove();
+          if (!box.querySelector("svg")) box.appendChild(crearSvg(glifoPaths));
+        };
+        box.innerHTML = "";
+        box.appendChild(img);
+      }
+      return;
+    }
+
+    const nombre = (fila.dataset.wfName || fila.textContent || "")
+      .replace(/[›>»]+$/g, "")
+      .trim();
+    const key = norm(nombre);
+    fila.dataset.wfTile = "1";
+    fila.dataset.wfName = nombre;
+    fila.dataset.wfKey = key;
+
+    const box = document.createElement("div");
+    box.className = "wf-thumb-box";
+    const url = imgMap.get(key);
+    if (url) {
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = nombre;
+      img.loading = "lazy";
+      img.onerror = () => {
+        img.remove();
+        if (!box.querySelector("svg")) box.appendChild(crearSvg(glifoPaths));
+      };
+      box.appendChild(img);
+    } else {
+      box.appendChild(crearSvg(glifoPaths));
+    }
+
+    const label = document.createElement("span");
+    label.className = "wf-tile-name";
+    label.textContent = nombre;
+
+    fila.textContent = "";
+    fila.appendChild(box);
+    fila.appendChild(label);
+  }
+
+  function pintarGrilla() {
     document.querySelectorAll("#xc button").forEach((btn) => {
       if (btn.querySelector("svg[data-wf]")) return;
-      const paths = buscarGlifo(btn.textContent);
-      if (paths) btn.prepend(crearSvg(paths, ""));
+      btn.prepend(crearSvg(buscarGlifo(btn.textContent)));
     });
+
+    const filas = Array.from(document.querySelectorAll(".ir"));
+    if (!filas.length) return;
+
+    const host = filas[0].parentElement;
+    if (!host) return;
+    host.classList.add("wf-grid-host");
 
     const activo = document.querySelector("#xc button.act");
-    const catTexto = activo ? activo.textContent : "";
-    const pathsFila = buscarGlifo(catTexto);
-    if (!pathsFila) return;
+    const catTexto = activo ? activo.textContent.trim() : "";
+    const firma = catTexto + "|" + filas.length + "|" + (esPC() ? "pc" : "mob");
+    if (firma !== claveActual) {
+      claveActual = firma;
+      limiteActual = pasoPagina();
+    }
 
-    document.querySelectorAll(".ir").forEach((fila) => {
-      const actual = fila.querySelector("svg.wf-row-ico");
-      if (actual && actual.dataset.cat === catTexto) return;
-      if (actual) actual.remove();
-      const svg = crearSvg(pathsFila, "wf-row-ico");
-      svg.dataset.cat = catTexto;
-      fila.prepend(svg);
+    const glifoPaths = buscarGlifo(catTexto);
+    filas.forEach((fila, idx) => {
+      decorarCasilla(fila, glifoPaths);
+      fila.classList.toggle("wf-hide", idx >= limiteActual);
     });
+
+    let moreBtn = host.querySelector(".wf-more-btn");
+    const restantes = filas.length - limiteActual;
+    if (restantes > 0) {
+      if (!moreBtn) {
+        moreBtn = document.createElement("button");
+        moreBtn.type = "button";
+        moreBtn.className = "wf-more-btn";
+        moreBtn.addEventListener("click", () => {
+          limiteActual += pasoPagina();
+          pintarGrilla();
+        });
+      }
+      moreBtn.textContent =
+        "Mostrar más (" + Math.min(pasoPagina(), restantes) + " de " + restantes + ")";
+      host.appendChild(moreBtn);
+    } else if (moreBtn) {
+      moreBtn.remove();
+    }
   }
 
   const iniciar = () => {
-    actualizarIconos();
-    new MutationObserver(actualizarIconos).observe(document.body, {
+    pintarGrilla();
+    cargarImagenesWFCD();
+    new MutationObserver(pintarGrilla).observe(document.body, {
       childList: true,
       subtree: true,
     });
+    window.addEventListener("resize", pintarGrilla);
   };
 
   if (document.readyState === "loading") {
