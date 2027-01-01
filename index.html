@@ -888,10 +888,11 @@ draw();list();go("home");
 
   const imgMap = new Map();
   const wikiCache = new Map();
+  const wikiEnCurso = new Set();
   try {
     const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
     Object.entries(saved).forEach(([k, v]) => {
-      if (typeof v === "string" || v === null) wikiCache.set(k, v);
+      if (typeof v === "string" && v) wikiCache.set(k, v);
     });
   } catch (_) {}
 
@@ -981,6 +982,8 @@ draw();list();go("home");
     const k = norm(nombre);
     if (!k) return null;
     if (wikiCache.has(k)) return wikiCache.get(k);
+    if (wikiEnCurso.has(k)) return null;
+    wikiEnCurso.add(k);
 
     const titulos = titulosWikiCandidatos(nombre);
     try {
@@ -998,9 +1001,11 @@ draw();list();go("home");
           return conImg.thumbnail.source;
         }
       }
-    } catch (_) {}
-
-    wikiCache.set(k, null);
+    } catch (_) {
+      return null;
+    } finally {
+      wikiEnCurso.delete(k);
+    }
     return null;
   }
 
@@ -1014,7 +1019,6 @@ draw();list();go("home");
         }
         const wimg = document.createElement("img");
         wimg.alt = alt;
-        wimg.loading = "lazy";
         wimg.decoding = "async";
         wimg.referrerPolicy = "no-referrer";
         wimg.src = wikiUrl;
@@ -1035,7 +1039,6 @@ draw();list();go("home");
 
     const img = document.createElement("img");
     img.alt = alt;
-    img.loading = "lazy";
     img.decoding = "async";
     img.referrerPolicy = "no-referrer";
     let idx = 0;
@@ -1056,10 +1059,15 @@ draw();list();go("home");
   function decorarCasilla(fila, glifoPaths) {
     if (fila.dataset.wfTile === "1") {
       const box = fila.querySelector(".wf-thumb-box");
-      const urls = buscarUrls(fila.dataset.wfName || "");
-      if (box && urls && !box.querySelector("img") && box.dataset.wfTried !== "1") {
-        box.dataset.wfTried = "1";
-        montarImagen(box, urls, fila.dataset.wfName || "", glifoPaths);
+      if (box && !box.querySelector("img")) {
+        const urls = buscarUrls(fila.dataset.wfName || "");
+        if (urls && box.dataset.wfSource !== "map") {
+          box.dataset.wfSource = "map";
+          montarImagen(box, urls, fila.dataset.wfName || "", glifoPaths);
+        } else if (!box.dataset.wfSource) {
+          box.dataset.wfSource = "wiki";
+          montarImagen(box, [], fila.dataset.wfName || "", glifoPaths);
+        }
       }
       return;
     }
@@ -1077,15 +1085,16 @@ draw();list();go("home");
     box.className = "wf-thumb-box";
     const urls = buscarUrls(nombre);
     if (prevSrc) {
+      box.dataset.wfSource = "prev";
       const img = document.createElement("img");
       img.src = prevSrc;
       img.alt = nombre;
-      img.loading = "lazy";
       box.appendChild(img);
     } else if (urls) {
-      box.dataset.wfTried = "1";
+      box.dataset.wfSource = "map";
       montarImagen(box, urls, nombre, glifoPaths);
     } else {
+      box.dataset.wfSource = "wiki";
       montarImagen(box, [], nombre, glifoPaths);
     }
 
@@ -1158,39 +1167,40 @@ draw();list();go("home");
     }
   }
 
-  function programar(ms = 60) {
+  function programar(ms = 40) {
     clearTimeout(timer);
     timer = setTimeout(pintarGrilla, ms);
   }
 
-  async function cargarImagenesWFCD() {
-    for (const file of ARCHIVOS) {
-      try {
-        const res = await fetch(CDN_JSD + file);
-        if (!res.ok) continue;
-        const list = await res.json();
-        if (!Array.isArray(list)) continue;
-        for (const it of list) {
-          if (!it) continue;
-          const k = norm(it.name);
-          if (!k || imgMap.has(k)) continue;
-          const urls = [];
-          if (it.imageName) {
-            const enc = encodeURIComponent(it.imageName);
-            urls.push(CDN_STAT + enc);
-            urls.push(CDN_RAW + enc);
+  function cargarImagenesWFCD() {
+    ARCHIVOS.forEach((file) => {
+      fetch(CDN_JSD + file)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((list) => {
+          if (!Array.isArray(list)) return;
+          let sumadas = 0;
+          for (const it of list) {
+            if (!it) continue;
+            const k = norm(it.name);
+            if (!k || imgMap.has(k)) continue;
+            const urls = [];
+            if (it.imageName) {
+              const enc = encodeURIComponent(it.imageName);
+              urls.push(CDN_STAT + enc);
+              urls.push(CDN_RAW + enc);
+            }
+            if (typeof it.wikiaThumbnail === "string" && it.wikiaThumbnail.startsWith("http")) {
+              urls.push(it.wikiaThumbnail);
+            }
+            if (urls.length) {
+              imgMap.set(k, urls);
+              sumadas += 1;
+            }
           }
-          if (typeof it.wikiaThumbnail === "string" && it.wikiaThumbnail.startsWith("http")) {
-            urls.push(it.wikiaThumbnail);
-          }
-          if (urls.length) imgMap.set(k, urls);
-        }
-      } catch (_) {}
-    }
-    document.querySelectorAll(".wf-thumb-box").forEach((b) => {
-      delete b.dataset.wfTried;
+          if (sumadas > 0) programar(30);
+        })
+        .catch(() => {});
     });
-    programar(60);
   }
 
   const iniciar = () => {
@@ -1206,18 +1216,18 @@ draw();list();go("home");
       'url("data:image/svg+xml,' + encodeURIComponent(ringSvg) + '")'
     );
 
-    programar(100);
-    programar(500);
+    cargarImagenesWFCD();
+    programar(80);
+    programar(450);
     document.addEventListener("click", (e) => {
       if (e.target.closest("#xc button, #menu button, #bk, #hm")) {
-        programar(60);
+        programar(50);
       }
     });
     document.addEventListener("input", (e) => {
-      if (e.target.id === "xq") programar(120);
+      if (e.target.id === "xq") programar(100);
     });
     window.addEventListener("resize", () => programar(120));
-    setTimeout(cargarImagenesWFCD, 250);
   };
 
   if (document.readyState === "loading") {
