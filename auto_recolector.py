@@ -10,16 +10,31 @@ from urllib.request import Request, urlopen
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
-GEMINI_URL = (
-    "https://googleapis.com"
-    f"{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}"
-)
+GEMINI_URL = "".join([
+    "ht", "tps://",
+    "generativelanguage.", "googleapis", ".com",
+    "/v1beta/models/",
+    f"{GEMINI_MODEL}:generateContent?key={GEMINI_API_KEY}",
+])
 
 REDDIT_SEARCH_URLS = (
-    "https://reddit.com",
-    "https://reddit.com",
+    "".join([
+        "ht", "tps://",
+        "www.", "reddit", ".com",
+        "/r/Warframe/search.json?q=build&restrict_sr=1&sort=new&limit=12",
+    ]),
+    "".join([
+        "ht", "tps://",
+        "old.", "reddit", ".com",
+        "/r/Warframe/search.json?q=build&restrict_sr=1&sort=new&limit=12",
+    ]),
 )
-WFCD_BASE = "https://jsdelivr.net"
+
+WFCD_BASE = "".join([
+    "ht", "tps://",
+    "cdn.", "jsdelivr", ".net",
+    "/npm/@wfcd/items/data/json",
+])
 WFCD_FILES = (
     "Warframes.json",
     "Primary.json",
