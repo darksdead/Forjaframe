@@ -854,7 +854,8 @@ draw();list();go("home");
 <script id="wf-icons-js">
 (() => {
   const NS = ["ht", "tp://", "www.", "w3", ".org", "/2000/svg"].join("");
-  const CDN = ["ht", "tps://", "cdn.", "jsdelivr", ".net", "/npm/warframe-items@latest/data/"].join("");
+  const CDN_JSD = ["ht", "tps://", "cdn.", "jsdelivr", ".net", "/npm/warframe-items@latest/data/"].join("");
+  const CDN_RAW = ["ht", "tps://", "raw.", "githubusercontent", ".com", "/WFCD/warframe-items/master/data/img/"].join("");
   const ARCHIVOS = [
     "Warframes.json",
     "Primary.json",
@@ -882,6 +883,7 @@ draw();list();go("home");
   let claveActual = "";
   let limiteActual = 0;
   let timer = 0;
+  let autoAbierto = false;
 
   const esPC = () => window.matchMedia("(min-width: 768px)").matches;
   const pasoPagina = () => (esPC() ? 16 : 8);
@@ -889,6 +891,12 @@ draw();list();go("home");
     String(s || "")
       .replace(/<ARCHWING>\s*/gi, "")
       .replace(/[›>»]+$/g, "")
+      .replace(/\bfantasma\b/gi, "wraith")
+      .replace(/\bv[aá]ndalo\b/gi, "vandal")
+      .replace(/\bdobles\b/gi, "dual")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
       .trim()
       .toLowerCase();
 
@@ -907,48 +915,70 @@ draw();list();go("home");
     return found ? found[1] : GLIFOS[0][1];
   }
 
+  function buscarImageName(nombre) {
+    const k = norm(nombre);
+    if (!k) return null;
+    if (imgMap.has(k)) return imgMap.get(k);
+    const palabras = k.split(" ").filter(Boolean);
+    if (palabras.length >= 2) {
+      const inv = palabras.slice().reverse().join(" ");
+      if (imgMap.has(inv)) return imgMap.get(inv);
+    }
+    return null;
+  }
+
+  function montarImagen(box, imageName, alt, glifoPaths) {
+    const img = document.createElement("img");
+    img.alt = alt;
+    img.loading = "lazy";
+    img.decoding = "async";
+    let proboRaw = false;
+    img.src = CDN_JSD + "img/" + encodeURIComponent(imageName);
+    img.onerror = () => {
+      if (!proboRaw) {
+        proboRaw = true;
+        img.src = CDN_RAW + encodeURIComponent(imageName);
+        return;
+      }
+      img.remove();
+      if (!box.querySelector("svg")) box.appendChild(crearSvg(glifoPaths));
+    };
+    box.textContent = "";
+    box.appendChild(img);
+  }
+
   function decorarCasilla(fila, glifoPaths) {
     if (fila.dataset.wfTile === "1") {
       const box = fila.querySelector(".wf-thumb-box");
-      const url = imgMap.get(fila.dataset.wfKey || "");
-      if (box && url && !box.querySelector("img") && box.dataset.wfTried !== url) {
-        box.dataset.wfTried = url;
-        const img = document.createElement("img");
-        img.src = url;
-        img.alt = fila.dataset.wfName || "";
-        img.loading = "lazy";
-        img.onerror = () => {
-          img.remove();
-          if (!box.querySelector("svg")) box.appendChild(crearSvg(glifoPaths));
-        };
-        box.textContent = "";
-        box.appendChild(img);
+      const imageName = buscarImageName(fila.dataset.wfName || "");
+      if (box && imageName && !box.querySelector("img") && box.dataset.wfTried !== imageName) {
+        box.dataset.wfTried = imageName;
+        montarImagen(box, imageName, fila.dataset.wfName || "", glifoPaths);
       }
       return;
     }
 
+    const prevImg = fila.querySelector("img");
+    const prevSrc = prevImg ? prevImg.getAttribute("src") : "";
     const nombre = (fila.dataset.wfName || fila.textContent || "")
       .replace(/[›>»]+$/g, "")
       .trim();
-    const key = norm(nombre);
+
     fila.dataset.wfTile = "1";
     fila.dataset.wfName = nombre;
-    fila.dataset.wfKey = key;
 
     const box = document.createElement("div");
     box.className = "wf-thumb-box";
-    const url = imgMap.get(key);
-    if (url) {
-      box.dataset.wfTried = url;
+    const imageName = buscarImageName(nombre);
+    if (prevSrc) {
       const img = document.createElement("img");
-      img.src = url;
+      img.src = prevSrc;
       img.alt = nombre;
       img.loading = "lazy";
-      img.onerror = () => {
-        img.remove();
-        if (!box.querySelector("svg")) box.appendChild(crearSvg(glifoPaths));
-      };
       box.appendChild(img);
+    } else if (imageName) {
+      box.dataset.wfTried = imageName;
+      montarImagen(box, imageName, nombre, glifoPaths);
     } else {
       box.appendChild(crearSvg(glifoPaths));
     }
@@ -969,7 +999,16 @@ draw();list();go("home");
       }
     });
 
-    const filas = Array.from(document.querySelectorAll(".ir"));
+    let filas = Array.from(document.querySelectorAll(".ir"));
+    if (!filas.length && !autoAbierto) {
+      const primerCat = document.querySelector("#xc button");
+      if (primerCat) {
+        autoAbierto = true;
+        primerCat.click();
+        programar(120);
+        return;
+      }
+    }
     if (!filas.length) return;
 
     const host = filas[0].parentElement;
@@ -1021,14 +1060,14 @@ draw();list();go("home");
   async function cargarImagenesWFCD() {
     for (const file of ARCHIVOS) {
       try {
-        const res = await fetch(CDN + "json/" + file);
+        const res = await fetch(CDN_JSD + "json/" + file);
         if (!res.ok) continue;
         const list = await res.json();
         if (!Array.isArray(list)) continue;
         for (const it of list) {
           if (!it || !it.imageName) continue;
           const k = norm(it.name);
-          if (k && !imgMap.has(k)) imgMap.set(k, CDN + "img/" + it.imageName);
+          if (k && !imgMap.has(k)) imgMap.set(k, it.imageName);
         }
       } catch (_) {}
     }
@@ -1048,7 +1087,8 @@ draw();list();go("home");
       'url("data:image/svg+xml,' + encodeURIComponent(ringSvg) + '")'
     );
 
-    pintarGrilla();
+    programar(100);
+    programar(500);
     document.addEventListener("click", (e) => {
       if (e.target.closest("#xc button, #menu button, #bk, #hm")) {
         programar(60);
@@ -1058,7 +1098,7 @@ draw();list();go("home");
       if (e.target.id === "xq") programar(120);
     });
     window.addEventListener("resize", () => programar(120));
-    setTimeout(cargarImagenesWFCD, 400);
+    setTimeout(cargarImagenesWFCD, 250);
   };
 
   if (document.readyState === "loading") {
