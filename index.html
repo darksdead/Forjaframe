@@ -868,43 +868,20 @@ draw();list();go("home");
   ];
 
   const GLIFOS = [
-    [
-      /warframe/i,
-      '<path d="M4 6.5 9.2 9 12 6l2.8 3L20 6.5l-2.6 8.6L12 20l-5.4-4.9L4 6.5Zm4.2 3.7 1.2 4.1 2.6 2.3 2.6-2.3 1.2-4.1-2.5 1.3L12 10.1l-1.3 1.4-2.5-1.3Z"/>',
-    ],
-    [
-      /primari/i,
-      '<path d="M18.6 3.4 20.6 5.4 17.8 8.2l1.1 1.1-1.6 1.6-1.1-1.1-5.1 5.1 1 2.8-1.9 1.9-1.4-3.2-2.6 2.6-1.8-1.8 2.8-2.8-1.4-1.4 1.5-1.5 1.4 1.4 6.8-6.8-.9-.9 1.6-1.6.9.9 1.3-1.3Z"/>',
-    ],
-    [
-      /secundari/i,
-      '<path d="M16.2 4.2 19.8 7.8l-5.4 5.4 1.5 4.8-2.8 1.4-1.9-4.5-2.1 2.1-2.1-2.1 2.4-2.4-1.4-1.4 5.9-5.9 1.1 1.1 1.2-2.1ZM11.8 10.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/>',
-    ],
-    [
-      /cuerpo|melee/i,
-      '<path d="M12.2 3.2A8.8 8.8 0 0 1 18.8 18l-1.8-1.8a6.3 6.3 0 0 0-4.8-10.4V3.2ZM6.3 8.1l10.6 10.6-1.4 1.4-2.1-2.1-1.8 1.8-1.3-1.3 1.8-1.8L4.9 9.5l1.4-1.4Z"/>',
-    ],
-    [
-      /archwing/i,
-      '<path d="M2 7.5 9.6 10 12 6.8 14.4 10 22 7.5l-4.2 6.2h-3.6L12 18.5l-2.2-4.8H6.2L2 7.5Z"/>',
-    ],
-    [
-      /compa|centinel|pet/i,
-      '<path d="M7.2 4.2 10 7.6a7.6 7.6 0 0 1 4 0l2.8-3.4 1.5 5.2c.6 1.2.9 2.5.9 3.8 0 3.7-3.2 6.6-7.2 6.6s-7.2-2.9-7.2-6.6c0-1.3.3-2.6.9-3.8l1.5-5.2ZM9.4 12.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.2 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/>',
-    ],
-    [
-      /mod/i,
-      '<path d="M12 2.4 20.2 7.1v9.8L12 21.6l-8.2-4.7V7.1L12 2.4Zm0 4.4L7.8 12l4.2 5.2 4.2-5.2L12 6.8Z"/>',
-    ],
-    [
-      /arcan/i,
-      '<path d="M12 2 20 12l-8 10L4 12 12 2Zm0 6.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z"/>',
-    ],
+    [/warframe/i, '<path d="M4 6.5 9.2 9 12 6l2.8 3L20 6.5l-2.6 8.6L12 20l-5.4-4.9L4 6.5Zm4.2 3.7 1.2 4.1 2.6 2.3 2.6-2.3 1.2-4.1-2.5 1.3L12 10.1l-1.3 1.4-2.5-1.3Z"/>'],
+    [/primari/i, '<path d="M18.6 3.4 20.6 5.4 17.8 8.2l1.1 1.1-1.6 1.6-1.1-1.1-5.1 5.1 1 2.8-1.9 1.9-1.4-3.2-2.6 2.6-1.8-1.8 2.8-2.8-1.4-1.4 1.5-1.5 1.4 1.4 6.8-6.8-.9-.9 1.6-1.6.9.9 1.3-1.3Z"/>'],
+    [/secundari/i, '<path d="M16.2 4.2 19.8 7.8l-5.4 5.4 1.5 4.8-2.8 1.4-1.9-4.5-2.1 2.1-2.1-2.1 2.4-2.4-1.4-1.4 5.9-5.9 1.1 1.1 1.2-2.1ZM11.8 10.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/>'],
+    [/cuerpo|melee/i, '<path d="M12.2 3.2A8.8 8.8 0 0 1 18.8 18l-1.8-1.8a6.3 6.3 0 0 0-4.8-10.4V3.2ZM6.3 8.1l10.6 10.6-1.4 1.4-2.1-2.1-1.8 1.8-1.3-1.3 1.8-1.8L4.9 9.5l1.4-1.4Z"/>'],
+    [/archwing/i, '<path d="M2 7.5 9.6 10 12 6.8 14.4 10 22 7.5l-4.2 6.2h-3.6L12 18.5l-2.2-4.8H6.2L2 7.5Z"/>'],
+    [/compa|centinel|pet/i, '<path d="M7.2 4.2 10 7.6a7.6 7.6 0 0 1 4 0l2.8-3.4 1.5 5.2c.6 1.2.9 2.5.9 3.8 0 3.7-3.2 6.6-7.2 6.6s-7.2-2.9-7.2-6.6c0-1.3.3-2.6.9-3.8l1.5-5.2ZM9.4 12.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.2 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/>'],
+    [/mod/i, '<path d="M12 2.4 20.2 7.1v9.8L12 21.6l-8.2-4.7V7.1L12 2.4Zm0 4.4L7.8 12l4.2 5.2 4.2-5.2L12 6.8Z"/>'],
+    [/arcan/i, '<path d="M12 2 20 12l-8 10L4 12 12 2Zm0 6.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z"/>'],
   ];
 
   const imgMap = new Map();
   let claveActual = "";
   let limiteActual = 0;
+  let timer = 0;
 
   const esPC = () => window.matchMedia("(min-width: 768px)").matches;
   const pasoPagina = () => (esPC() ? 16 : 8);
@@ -930,30 +907,12 @@ draw();list();go("home");
     return found ? found[1] : GLIFOS[0][1];
   }
 
-  async function cargarImagenesWFCD() {
-    for (const file of ARCHIVOS) {
-      try {
-        const res = await fetch(CDN + "json/" + file);
-        if (!res.ok) continue;
-        const list = await res.json();
-        if (!Array.isArray(list)) continue;
-        for (const it of list) {
-          if (!it || !it.imageName) continue;
-          const k = norm(it.name);
-          if (k && !imgMap.has(k)) {
-            imgMap.set(k, CDN + "img/" + it.imageName);
-          }
-        }
-      } catch (_) {}
-    }
-    pintarGrilla();
-  }
-
   function decorarCasilla(fila, glifoPaths) {
     if (fila.dataset.wfTile === "1") {
       const box = fila.querySelector(".wf-thumb-box");
       const url = imgMap.get(fila.dataset.wfKey || "");
-      if (box && url && !box.querySelector("img")) {
+      if (box && url && !box.querySelector("img") && box.dataset.wfTried !== url) {
+        box.dataset.wfTried = url;
         const img = document.createElement("img");
         img.src = url;
         img.alt = fila.dataset.wfName || "";
@@ -962,7 +921,7 @@ draw();list();go("home");
           img.remove();
           if (!box.querySelector("svg")) box.appendChild(crearSvg(glifoPaths));
         };
-        box.innerHTML = "";
+        box.textContent = "";
         box.appendChild(img);
       }
       return;
@@ -980,6 +939,7 @@ draw();list();go("home");
     box.className = "wf-thumb-box";
     const url = imgMap.get(key);
     if (url) {
+      box.dataset.wfTried = url;
       const img = document.createElement("img");
       img.src = url;
       img.alt = nombre;
@@ -1004,8 +964,9 @@ draw();list();go("home");
 
   function pintarGrilla() {
     document.querySelectorAll("#xc button").forEach((btn) => {
-      if (btn.querySelector("svg[data-wf]")) return;
-      btn.prepend(crearSvg(buscarGlifo(btn.textContent)));
+      if (!btn.querySelector("svg[data-wf]")) {
+        btn.prepend(crearSvg(buscarGlifo(btn.textContent)));
+      }
     });
 
     const filas = Array.from(document.querySelectorAll(".ir"));
@@ -1024,10 +985,12 @@ draw();list();go("home");
     }
 
     const glifoPaths = buscarGlifo(catTexto);
-    filas.forEach((fila, idx) => {
-      decorarCasilla(fila, glifoPaths);
-      fila.classList.toggle("wf-hide", idx >= limiteActual);
-    });
+    for (let i = 0; i < filas.length; i++) {
+      const fila = filas[i];
+      const oculta = i >= limiteActual;
+      fila.classList.toggle("wf-hide", oculta);
+      if (!oculta) decorarCasilla(fila, glifoPaths);
+    }
 
     let moreBtn = host.querySelector(".wf-more-btn");
     const restantes = filas.length - limiteActual;
@@ -1036,7 +999,8 @@ draw();list();go("home");
         moreBtn = document.createElement("button");
         moreBtn.type = "button";
         moreBtn.className = "wf-more-btn";
-        moreBtn.addEventListener("click", () => {
+        moreBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
           limiteActual += pasoPagina();
           pintarGrilla();
         });
@@ -1049,14 +1013,52 @@ draw();list();go("home");
     }
   }
 
+  function programar(ms = 60) {
+    clearTimeout(timer);
+    timer = setTimeout(pintarGrilla, ms);
+  }
+
+  async function cargarImagenesWFCD() {
+    for (const file of ARCHIVOS) {
+      try {
+        const res = await fetch(CDN + "json/" + file);
+        if (!res.ok) continue;
+        const list = await res.json();
+        if (!Array.isArray(list)) continue;
+        for (const it of list) {
+          if (!it || !it.imageName) continue;
+          const k = norm(it.name);
+          if (k && !imgMap.has(k)) imgMap.set(k, CDN + "img/" + it.imageName);
+        }
+      } catch (_) {}
+    }
+    programar(80);
+  }
+
   const iniciar = () => {
+    const ringSvg =
+      '<svg xmlns="' + NS + '" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">' +
+      '<path d="M-40,680 C180,520 300,500 430,445" fill="none" stroke="#c048ff" stroke-width="5" opacity=".75"/>' +
+      '<path d="M770,295 C900,240 1010,120 1240,10" fill="none" stroke="#c048ff" stroke-width="5" opacity=".75"/>' +
+      '<path d="M600,175 C715,172 795,260 790,375 C785,485 698,555 595,552 C488,549 415,465 418,362 C421,252 496,178 600,175 Z" fill="#040208" stroke="#c048ff" stroke-width="8" opacity=".82"/>' +
+      '<path d="M600,175 C715,172 795,260 790,375 C785,485 698,555 595,552 C488,549 415,465 418,362 C421,252 496,178 600,175 Z" fill="none" stroke="#f5b8ff" stroke-width="2.4"/>' +
+      "</svg>";
+    document.documentElement.style.setProperty(
+      "--q-ring",
+      'url("data:image/svg+xml,' + encodeURIComponent(ringSvg) + '")'
+    );
+
     pintarGrilla();
-    cargarImagenesWFCD();
-    new MutationObserver(pintarGrilla).observe(document.body, {
-      childList: true,
-      subtree: true,
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#xc button, #menu button, #bk, #hm")) {
+        programar(60);
+      }
     });
-    window.addEventListener("resize", pintarGrilla);
+    document.addEventListener("input", (e) => {
+      if (e.target.id === "xq") programar(120);
+    });
+    window.addEventListener("resize", () => programar(120));
+    setTimeout(cargarImagenesWFCD, 400);
   };
 
   if (document.readyState === "loading") {
