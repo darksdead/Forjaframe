@@ -893,4 +893,77 @@ const render2=render;render=x=>{render2(x);motor(x)};
 cat();
 draw();list();go("home");
 });
-</script></body></html>
+</script> <style id="wf-icons-css">
+  #xc button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  #xc button svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    opacity: .78;
+  }
+  #xc button.act svg {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--g) 55%, transparent));
+  }
+  .ir {
+    transition: background .14s ease, padding-left .14s ease, border-color .14s ease;
+  }
+  .ir:hover,
+  .ir:active {
+    padding-left: 16px;
+    border-bottom-color: color-mix(in srgb, var(--g) 45%, var(--l));
+  }
+</style>
+
+<script id="wf-icons-js">
+(() => {
+  const ICONOS = [
+    [/warframe/i, '<path d="M12 2 6.5 6.5 5 14l7 8 7-8-1.5-7.5L12 2Z"/><path d="M9 10.5 12 12l3-1.5M12 12v5"/>'],
+    [/primari/i, '<path d="M2 11h14l3-2h3v3h-3l-2 2h-4l-1.5 4H8.5l1-4H5l-2 2H1.5l1.5-3.5L2 11Z"/>'],
+    [/secundari/i, '<path d="M4 7h13l2 2v2h-5l-1.5 6H9l1.2-6H5L4 9V7Z"/>'],
+    [/cuerpo|melee/i, '<path d="M19 3 9.5 12.5M6 10l8 8M4.5 19.5 8 16M15 3h6v6"/>'],
+    [/archwing/i, '<path d="M12 7v12M12 10 3 5l2.5 8L12 14M12 10l9-5-2.5 8L12 14"/>'],
+    [/compa|centinel|pet/i, '<path d="M12 4a5 5 0 0 1 5 5v3l2 3H5l2-3V9a5 5 0 0 1 5-5Z"/><circle cx="12" cy="10" r="1.4"/><path d="M9 19h6"/>'],
+    [/mod/i, '<path d="M12 2.5 20 7v10l-8 4.5L4 17V7l8-4.5Z"/><path d="M12 7.5 16 12l-4 4.5L8 12l4-4.5Z"/>'],
+    [/arcan/i, '<path d="M12 2 20 12l-8 10L4 12 12 2Z"/><circle cx="12" cy="12" r="2.6"/>'],
+  ];
+
+  function ponerIconos() {
+    document.querySelectorAll("#xc button").forEach((btn) => {
+      if (btn.querySelector("svg[data-wf]")) return;
+      const texto = btn.textContent || "";
+      const match = ICONOS.find(([re]) => re.test(texto));
+      if (!match) return;
+      const svg = document.createElementNS("http://w3.org", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.8");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("data-wf", "1");
+      svg.innerHTML = match[1];
+      btn.prepend(svg);
+    });
+  }
+
+  const iniciar = () => {
+    ponerIconos();
+    const obs = new MutationObserver(ponerIconos);
+    obs.observe(document.body, { childList: true, subtree: true });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", iniciar);
+  } else {
+    iniciar();
+  }
+})();
+</script>
+</body></html>
