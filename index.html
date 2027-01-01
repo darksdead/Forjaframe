@@ -857,14 +857,20 @@ draw();list();go("home");
   const CDN_JSD = ["ht", "tps://", "cdn.", "jsdelivr", ".net", "/npm/warframe-items@latest/data/json/"].join("");
   const CDN_STAT = ["ht", "tps://", "cdn.", "warframestat", ".us", "/img/"].join("");
   const CDN_RAW = ["ht", "tps://", "raw.", "githubusercontent", ".com", "/WFCD/warframe-items/master/data/img/"].join("");
+  const WIKI_API = ["ht", "tps://", "wiki.", "warframe", ".com", "/api.php"].join("");
+  const CACHE_KEY = "wf_wiki_img_cache_v1";
+
   const ARCHIVOS = [
     "Warframes.json",
     "Primary.json",
     "Secondary.json",
     "Melee.json",
     "Archwing.json",
+    "Arch-Gun.json",
+    "Arch-Melee.json",
     "Pets.json",
     "Sentinels.json",
+    "SentinelWeapons.json",
     "Mods.json",
     "Arcanes.json",
   ];
@@ -881,6 +887,14 @@ draw();list();go("home");
   ];
 
   const imgMap = new Map();
+  const wikiCache = new Map();
+  try {
+    const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || "{}");
+    Object.entries(saved).forEach(([k, v]) => {
+      if (typeof v === "string" || v === null) wikiCache.set(k, v);
+    });
+  } catch (_) {}
+
   let claveActual = "";
   let limiteActual = 0;
   let timer = 0;
@@ -895,11 +909,28 @@ draw();list();go("home");
       .replace(/\bfantasma\b/gi, "wraith")
       .replace(/\bv[aá]ndalo\b/gi, "vandal")
       .replace(/\bdobles\b/gi, "dual")
+      .replace(/\s+y\s+/gi, " & ")
+      .replace(/\s+and\s+/gi, " & ")
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .replace(/\s+/g, " ")
       .trim()
       .toLowerCase();
+
+  function guardarCacheWiki() {
+    try {
+      const obj = {};
+      let count = 0;
+      for (const [k, v] of wikiCache.entries()) {
+        if (v) {
+          obj[k] = v;
+          count += 1;
+          if (count >= 250) break;
+        }
+      }
+      localStorage.setItem(CACHE_KEY, JSON.stringify(obj));
+    } catch (_) {}
+  }
 
   function crearSvg(paths) {
     const svg = document.createElementNS(NS, "svg");
@@ -920,6 +951,8 @@ draw();list();go("home");
     const k = norm(nombre);
     if (!k) return null;
     if (imgMap.has(k)) return imgMap.get(k);
+    const sinAmp = k.replace(/\s*&\s*/g, " and ");
+    if (imgMap.has(sinAmp)) return imgMap.get(sinAmp);
     const palabras = k.split(" ").filter(Boolean);
     if (palabras.length >= 2) {
       const inv = palabras.slice().reverse().join(" ");
@@ -928,12 +961,78 @@ draw();list();go("home");
     return null;
   }
 
+  function titulosWikiCandidatos(nombre) {
+    const limpio = String(nombre || "")
+      .replace(/<ARCHWING>\s*/gi, "")
+      .replace(/[›>»]+$/g, "")
+      .trim();
+    const set = new Set([limpio]);
+    if (/\s+y\s+/i.test(limpio)) {
+      set.add(limpio.replace(/\s+y\s+/gi, " & "));
+      set.add(limpio.replace(/\s+y\s+/gi, " and "));
+    }
+    if (/\s*&\s*/.test(limpio)) {
+      set.add(limpio.replace(/\s*&\s*/g, " and "));
+    }
+    return Array.from(set).filter(Boolean);
+  }
+
+  async function buscarEnWiki(nombre) {
+    const k = norm(nombre);
+    if (!k) return null;
+    if (wikiCache.has(k)) return wikiCache.get(k);
+
+    const titulos = titulosWikiCandidatos(nombre);
+    try {
+      const qs =
+        "?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=320&redirects=1&titles=" +
+        encodeURIComponent(titulos.join("|"));
+      const res = await fetch(WIKI_API + qs);
+      if (res.ok) {
+        const data = await res.json();
+        const pages = Object.values((data && data.query && data.query.pages) || {});
+        const conImg = pages.find((p) => p && p.thumbnail && p.thumbnail.source);
+        if (conImg) {
+          wikiCache.set(k, conImg.thumbnail.source);
+          guardarCacheWiki();
+          return conImg.thumbnail.source;
+        }
+      }
+    } catch (_) {}
+
+    wikiCache.set(k, null);
+    return null;
+  }
+
   function montarImagen(box, candidatos, alt, glifoPaths) {
     const lista = Array.isArray(candidatos) ? candidatos.filter(Boolean) : [];
+    const intentarWiki = () => {
+      buscarEnWiki(alt).then((wikiUrl) => {
+        if (!wikiUrl) {
+          if (!box.querySelector("svg")) box.appendChild(crearSvg(glifoPaths));
+          return;
+        }
+        const wimg = document.createElement("img");
+        wimg.alt = alt;
+        wimg.loading = "lazy";
+        wimg.decoding = "async";
+        wimg.referrerPolicy = "no-referrer";
+        wimg.src = wikiUrl;
+        wimg.onerror = () => {
+          wimg.remove();
+          if (!box.querySelector("svg")) box.appendChild(crearSvg(glifoPaths));
+        };
+        box.textContent = "";
+        box.appendChild(wimg);
+      });
+    };
+
     if (!lista.length) {
       if (!box.querySelector("svg")) box.appendChild(crearSvg(glifoPaths));
+      intentarWiki();
       return;
     }
+
     const img = document.createElement("img");
     img.alt = alt;
     img.loading = "lazy";
@@ -948,7 +1047,7 @@ draw();list();go("home");
         return;
       }
       img.remove();
-      if (!box.querySelector("svg")) box.appendChild(crearSvg(glifoPaths));
+      intentarWiki();
     };
     box.textContent = "";
     box.appendChild(img);
@@ -987,7 +1086,7 @@ draw();list();go("home");
       box.dataset.wfTried = "1";
       montarImagen(box, urls, nombre, glifoPaths);
     } else {
-      box.appendChild(crearSvg(glifoPaths));
+      montarImagen(box, [], nombre, glifoPaths);
     }
 
     const label = document.createElement("span");
