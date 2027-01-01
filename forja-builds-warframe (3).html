@@ -1,0 +1,532 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Forja de builds de Warframe</title>
+<meta name="claude:search" content="Calculadora y registro de builds de Warframe para Braton Prime, con fórmulas paso a paso, buffs activables, comparación y builds guardadas en el navegador.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#101b24;--p:#172632;--t:#e8e4d6;--m:#9db0ba;--g:#d5b46a;--l:#30475a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{color-scheme:light;--bg:#eef1f2;--p:#fff;--t:#17242d;--m:#526772;--g:#7a5a10;--l:#c5d0d6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}h1,h2{font-family:Marcellus,serif;color:var(--g);font-weight:400}
+.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+section{background:var(--p);border-top:2px solid var(--l);padding:12px;margin-bottom:16px;min-width:0}
+input,select,textarea,button{font:inherit;color:var(--t);background:var(--bg);border:1px solid var(--l);padding:6px;max-width:100%}
+textarea,.w{width:100%}button{cursor:pointer;border-color:var(--g)}label{display:block;margin:4px 0}
+pre{overflow-x:auto;background:var(--bg);padding:8px;font-size:13px}img{max-width:100%}a{color:var(--g)}small{color:var(--m)}
+.big{font-size:28px;color:var(--g)}
+</style><style id="ui-css">
+:root{--accent-color:#d5b46a;--g:var(--accent-color)}
+:root[data-theme=light]{--g:color-mix(in srgb,var(--accent-color) 55%,#000)}
+body{min-height:100%}main{max-width:680px;padding:72px 16px 40px}.g{display:block}
+h1,body>main>details,.off{display:none!important}
+section{background:none;border:0;padding:0;margin:0}section:not(.on){display:none}section h2{margin:16px 0}
+label{margin:12px 0}button,.menu select{border:0;background:none;padding:8px 10px;border-radius:8px}
+button:hover{background:var(--p)}#kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 28px;text-align:center}
+#kpi b{display:block;font-size:clamp(16px,5vw,24px);color:var(--g);overflow-wrap:anywhere}
+#out>div{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;table-layout:fixed}td{padding:8px 4px;vertical-align:top;overflow-wrap:anywhere}td+td{text-align:right}tr:nth-child(odd){background:var(--p)}
+td small{display:none}tr.o small{display:block}
+#bar{position:fixed;z-index:20;left:0;right:0;top:env(safe-area-inset-top,0px);background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:4px 12px}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.row details{flex:1;min-width:130px}[hidden]{display:none!important}.menu{position:fixed;z-index:19;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 48px);max-width:360px;margin-left:auto;background:var(--p);border-radius:12px;padding:8px;max-height:75vh;overflow:auto}
+.menu>button{display:block;width:100%;text-align:left}.menu button.act{color:var(--g);font-weight:600}
+#cta{text-align:center;padding:48px 0}#cta button,#cta:empty{color:var(--g)}
+#toast{position:fixed;width:max-content;max-width:92%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);left:50%;transform:translateX(-50%);background:var(--g);color:var(--bg);padding:6px 14px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none}#toast.on{opacity:1}
+.it{display:flex;gap:8px;width:100%;text-align:left}.it img{width:40px;height:40px;object-fit:contain}
+[data-shell=serpantium] #bar{top:auto;bottom:0;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}[data-shell=serpantium] main{padding-top:20px;padding-bottom:80px;font-size:14px}
+[data-shell=serpantium] .menu{top:auto;bottom:60px}[data-shell=serpantium] #toast{bottom:70px}
+[data-shell=nimbus] main{max-width:520px}[data-shell=nimbus] #bar{background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px)}
+:root[data-perf] *{backdrop-filter:none!important;transition:none!important}
+#launch,#cq,#cc,#cp,#cr{display:none!important}
+#cat{margin-bottom:24px}#xq{width:100%;position:sticky;top:calc(env(safe-area-inset-top,0px) + 46px);z-index:5;border:0;border-radius:10px;background:var(--p);padding:10px 12px}
+#xc{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}#xc button{font-size:14px;padding:6px 8px}#xc .act{color:var(--g);font-weight:600}
+[data-shell=serpantium] #xq{top:8px}
+.fh{display:flex;gap:12px;align-items:center;margin:8px 0}.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tag{display:inline-block;background:var(--p);border-radius:12px;padding:2px 10px;margin:2px;font-size:13px}#xr>details{padding:6px 0}
+#bar{position:relative!important;top:auto!important;bottom:auto!important;z-index:20;gap:4px;justify-content:flex-start!important;padding:4px 8px!important;padding-top:4px}
+#vn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bk,#hm{min-width:40px;min-height:40px;font-size:22px;padding:0}
+main{padding-top:12px!important}.menu{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 50px)!important;bottom:auto!important}#xq{top:env(safe-area-inset-top,0px)!important}
+.ir{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;text-align:left;padding:10px 12px;border-radius:0;border-bottom:1px solid var(--l)}.ir *{pointer-events:none}.ir:active,.ir:focus-visible{background:var(--p)}
+body.isd #cat,body.isd #cta{display:none}body.nw #kpi{display:none!important}body.nm #mods,body.nm .row,body.nm #rs,body.nm section label,body.nm section label+small{display:none!important}
+.big-img{display:block;width:min(220px,70%);margin:0 auto}.k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:16px 0}.k3 b{display:block;color:var(--g);overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.cards>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;overflow-wrap:anywhere}.ci{width:72px;height:72px;object-fit:contain}.ph{display:grid;place-items:center;width:72px;height:72px;background:var(--p);border-radius:12px;font-size:11px}.wk{display:inline-flex;align-items:center;min-height:36px;padding:0 12px}
+.hg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}.hb{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;text-align:left;overflow-wrap:anywhere}.hb *{pointer-events:none}.hb:active,.hb:focus-visible{background:var(--p)}.mini{width:36px;height:36px;flex:none;object-fit:contain}#hc{font-size:13px;opacity:.7}
+.bd{padding:10px 0;border-bottom:1px solid var(--l)}.th{display:flex;flex-wrap:wrap;gap:4px}.th .mini{width:28px;height:28px}.mini.ph{display:inline-grid;place-items:center;font-size:10px}#cta{padding:4px 0!important}
+</style></head><body><header id="bar"><span id="vn">Inicio</span><button id="mt" aria-label="Mostrar menú" aria-expanded="false">▾</button></header>
+<nav class="menu" id="menu" hidden>
+<button data-v="home">Inicio</button><button data-v="search" id="bl">Explorador</button><button data-v="builds">Guardadas</button><button data-v="compare">Comparar</button><button data-v="publish">Publicar</button>
+<label>Estilo visual <select id="shell"><option value="caelestial">Caelestial</option><option value="serpantium">Serpantium</option><option value="nimbus">Nimbus</option></select></label>
+<button id="perf">Desenfoque sí/no</button>
+<label>Fondo <input type="file" id="wall" accept="image/*"><br><small>La imagen define el color de acento.</small></label></nav>
+<div id="toast" role="status"></div>
+<section id="launch"><h2>Buscar</h2><input class="w" id="lq" placeholder="Nombre"><select id="lc"><option value="">Categoría</option><option>warframes</option><option>weapons</option><option>sentinels</option><option>mods</option><option>arcanes</option></select> <select id="lp"><option value="">Polaridad</option></select><div id="lr"></div></section>
+<div hidden><div id="st"></div><div id="tel"></div></div>
+<main><div id="kpi"></div><div id="cta"></div>
+<h1>Forja de builds</h1>
+<button id="th">Cambiar tema</button>
+<p><small>Arma y mods; valores consultados el 31-12-2026. “Wiki” = comprobado en la Warframe Wiki; “sin verificar” = dato de referencia que debes contrastar. No se incluyen pruebas de TikTok ni de foros.</small></p>
+<section><h2>Buscador</h2>
+<input id="q" placeholder="Buscar arma, mod o arcano"> <select id="fc"></select> <select id="fp"></select> <select id="fv"></select>
+<div id="res"></div></section>
+<section><h2>Catálogo completo</h2>
+<p>Puedes cargar warframe_db.min.json (generado con tu script) o los archivos JSON del proyecto comunitario WFCD warframe-items (no son la Wiki; contrasta allí lo importante). Descarga:
+<span id="dl"></span></p>
+<input type="file" id="cf" accept=".json" multiple> <p id="cs" role="status">Catálogo vacío.</p>
+<input id="cq" placeholder="Buscar por nombre"> <select id="cc"><option value="">Todas las categorías</option></select> <select id="cp"><option value="">Todas las polaridades</option></select>
+<div id="cr"></div></section>
+<div class="g">
+<section><h2>Braton Prime</h2><div id="mods"></div>
+<label>Acumulaciones de Galvanized Chamber (0–5, duran 20 s) <input type="number" id="gs" min="0" max="5" value="5"></label>
+<label>Acumulaciones de Primary Merciless (0–12, 4 s) <input type="number" id="ms" min="0" max="12" value="12"></label>
+<label>Cadencia extra por habilidades u otros % <input type="number" id="fr" value="0"></label>
+<label>Daño de facción % <input type="number" id="fa" value="0"></label>
+<small>Capacidad sin polaridades: <span id="cap"></span></small></section>
+<section><h2>Resultado</h2><div id="out"></div><button id="setA">Fijar como configuración A</button><div id="cmp"></div></section>
+</div>
+<section><h2>Publicar build</h2>
+<input class="w" id="ti" placeholder="Título de la build">
+<textarea id="de" rows="4" placeholder="Rotación o sinergia, paso a paso"></textarea>
+<input class="w" id="vi" placeholder="Enlace al video (https://…)">
+<label>Imagen o captura de prueba (menos de 1 MB) <input type="file" id="im" accept="image/*"></label>
+<label>Fuente <select id="src"><option>Prueba propia</option><option>Teoría de la comunidad</option></select></label>
+<button id="pub">Guardar build</button> <span id="msg" role="status"></span>
+<p><small>Se guarda solo en este navegador; otras personas no la ven. Para pasarla, copia el texto de exportación.</small></p></section>
+<section><h2>Mis builds</h2><div id="list"></div>
+<textarea id="io" rows="3" placeholder="Texto de exportación o importación (JSON)"></textarea>
+<button id="ex">Exportar</button> <button id="ip">Importar</button></section>
+<details><summary>Proyecto y esquema de datos</summary><pre>Hoy: index.html (datos + fórmulas + interfaz)
+Para crecer:
+/public/index.html
+/src/{ui.js, formulas.js}
+/data/{warframes,weapons,mods,arcanes}.json
+/server/{api.js, db.sql}
+
+warframe: {id,nombre,salud,escudo,armadura,energia,polaridades[],parche}
+arma:     {id,nombre,categoria,dano:{tipo:valor},cc,cd,estado,cadencia,recarga,cargador,polaridades[],parche}
+mod:      {id,nombre,rangoMax,capacidad,polaridad,efectos:{},condicion,acumMax,duracion,fuente}
+arcano:   {id,nombre,rangoMax,efectos:{},condicion,acumMax,duracion,fuente}
+build:    {title,desc,video,img,source,cfg:{mods:{id:rango},gs,ms,fr,fa},fav,date}</pre></details>
+</main><script>
+document.addEventListener("DOMContentLoaded",()=>{
+
+const W={dmg:{Impacto:1.75,"Perforación":12.25,Cortante:21},cc:.12,cd:2,sc:.26,fr:9.58,mag:75,rl:2.15};
+// id, nombre, categoría, rango máx, capacidad máx, polaridad, stat, valor máx, verificado
+const M=[["ser","Serration","mod",10,14,"Madurai","d",1.65,0],["gal","Galvanized Chamber","mod",10,16,"Madurai","ms",.8,1],["ps","Point Strike","mod",5,9,"Madurai","cc",1.5,0],["vs","Vital Sense","mod",5,9,"Madurai","cd",1.2,0],["sto","Stormbringer","mod",5,11,"Naramon","el",.9,0],["inf","Infected Clip","mod",5,11,"Naramon","tox",.9,0],["mer","Primary Merciless","arcano",5,0,"—","arc",.3,1]];
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),n=x=>x.toLocaleString("es",{maximumFractionDigits:3});
+const BRATON={...W,name:"Braton Prime",dmg:{...W.dmg}};Object.assign(W,{name:"Braton Prime"});
+function calc(c){const w=c.w||BRATON;
+ const v=id=>{const m=M.find(x=>x[0]==id),r=c.mods[id];return r>=0?(r+1)/(m[3]+1):0};
+ const val=id=>v(id)*M.find(x=>x[0]==id)[7];
+ const gs=Math.min(5,Math.max(0,+c.gs||0)),ms=Math.min(12,Math.max(0,+c.ms||0));
+ const arc=val("mer")*ms,bd=1+val("ser")+arc,multi=1+val("gal")+v("gal")*.3*gs;
+ const el=val("sto"),tx=val("inf"),types={};
+ for(const k in w.dmg)types[k]=w.dmg[k]*bd;
+ if(el&&tx)types.Corrosivo=(types.Corrosivo||0)+Object.values(w.dmg).reduce((a,b)=>a+b)*bd*(el+tx);else{if(el)types.Electricidad=(types.Electricidad||0)+Object.values(w.dmg).reduce((a,b)=>a+b)*bd*el;if(tx)types.Toxina=(types.Toxina||0)+Object.values(w.dmg).reduce((a,b)=>a+b)*bd*tx}
+ const hit=Object.values(types).reduce((a,b)=>a+b),cc=w.cc*(1+val("ps")),cd=w.cd*(1+val("vs")),crit=1+cc*(cd-1),fac=1+(+c.fa||0)/100;
+ const shot=hit*crit*multi*fac,fr=w.fr*(1+(+c.fr||0)/100),rl=w.rl/(1+(c.mods.mer==5&&ms?.3:0)),tm=w.mag/fr;
+ const burst=shot*fr;return{w,bd,arc,multi,types,hit,cc,cd,crit,fac,shot,fr,rl,tm,burst,sus:burst*tm/(tm+rl)}
+}
+function detail(r){return `<pre>Daño base ×(aditivo) = 1 + Serration + Merciless = ${n(r.bd)}
+Por proyectil = ${Object.entries(r.types).map(([k,x])=>k+" "+n(x)).join(" + ")}
+             = ${n(r.hit)}
+Multidisparo = ${n(r.multi)}
+Prob. crítica = 12% → ${n(r.cc*100)}% (nivel ${Math.floor(r.cc)}, ${n(r.cc%1*100)}% de subir)
+Mult. crítico = ${n(r.cd)}x
+Promedio crítico = 1 + PC × (MC − 1) = ${n(r.crit)}
+Facción (multiplica) = ${n(r.fac)}
+Por disparo = ${n(r.hit)} × ${n(r.crit)} × ${n(r.multi)} × ${n(r.fac)}
+            = ${n(r.shot)}
+Ráfaga = disparo × ${n(r.fr)} = ${n(r.burst)}
+Sostenido = ráfaga × ${n(r.tm)} / (${n(r.tm)} + ${n(r.rl)})
+          = ${n(r.sus)}
+
+Estado por proyectil (26% × peso del tipo):
+${Object.entries(r.types).map(([k,x])=>k+": "+n(r.w.sc*100*x/r.hit)+"%").join("\n")}</pre>`}
+const cfg=()=>({mods:Object.fromEntries(M.filter(m=>$("on_"+m[0]).checked).map(m=>[m[0],Math.min(m[3],Math.max(0,+$("r_"+m[0]).value))])),gs:$("gs").value,ms:$("ms").value,fr:$("fr").value,fa:$("fa").value,w:{...W,dmg:{...W.dmg}}});
+let A=null,img="";
+function draw(){const c=cfg(),r=calc(c);
+ $("out").innerHTML=`<div>Daño por disparo <div class="big">${n(r.shot)}</div></div><div>DPS sostenido <div class="big">${n(r.sus)}</div></div>`+detail(r);
+ $("cap").textContent=M.reduce((s,m)=>s+(m[0] in c.mods?Math.round(m[4]-m[3]+c.mods[m[0]]):0),0)+" / 60 (con Reactor Orokin)";
+ $("cmp").innerHTML=A?`<pre>            A → actual
+Disparo   ${n(A.shot)} → ${n(r.shot)}
+Ráfaga    ${n(A.burst)} → ${n(r.burst)}
+Sostenido ${n(A.sus)} → ${n(r.sus)} (${n((r.sus/A.sus-1)*100)}%)</pre>`:""}
+$("mods").innerHTML=M.map(m=>`<label><input type="checkbox" id="on_${m[0]}" checked> ${m[1]} · rango <input type="number" id="r_${m[0]}" min="0" max="${m[3]}" value="${m[3]}" style="width:60px"> <small>${m[8]?"Wiki":"sin verificar"}</small></label>`).join("");
+const items=[["Braton Prime","arma primaria","—","Daño 35 (1,75 / 12,25 / 21), crítico 12% y 2x, estado 26%, cadencia 9,58, cargador 75, recarga 2,15 s. Wiki"],...M.map(m=>[m[1],m[2],m[5],`Máximo +${n(m[7]*100)}%${m[0]=="gal"?" multidisparo, +30% por baja, 5 acumulaciones, 20 s":m[0]=="mer"?" daño por baja, 12 acumulaciones, 4 s; +30% recarga":""}. ${m[8]?"Wiki":"Sin verificar"}`])];
+const opts=(id,t,a)=>$(id).innerHTML=`<option value="">${t}</option>`+a.map(x=>`<option>${x}</option>`).join("");
+opts("fc","Categoría",["arma primaria","arma secundaria","cuerpo a cuerpo","warframe","compañero","mod","arcano"]);opts("fp","Polaridad",["Madurai","Naramon","Vazarin"]);opts("fv","Parche",["consulta 31-12-2026"]);
+function find(){const q=$("q").value.toLowerCase(),c=$("fc").value,p=$("fp").value;const f=items.filter(i=>i[0].toLowerCase().includes(q)&&(!c||i[1]==c)&&(!p||i[2]==p));
+ $("res").innerHTML=q||c||p||$("fv").value?f.map(i=>`<p><b>${i[0]}</b> (${i[1]}, ${i[2]})<br><small>${i[3]}</small></p>`).join("")||"<p>Sin resultados: este catálogo todavía no tiene ese ítem.</p>":""}
+["q","fc","fp","fv"].forEach(i=>($(i)||{}).oninput=find);
+let B=[];try{B=JSON.parse(localStorage.getItem("builds"))||[]}catch(e){}
+function save(){try{localStorage.setItem("builds",JSON.stringify(B));return true}catch(e){return false}}
+function list(){$("list").innerHTML=B.map((b,i)=>`<article><h3>${b.fav?"★ ":""}${esc(b.title)}</h3><small>${esc(b.source)} · ${esc(b.date)}</small><p style="white-space:pre-wrap">${esc(b.desc)}</p>${/^https:\/\//.test(b.video)?`<p><a href="${esc(b.video)}" target="_blank" rel="noopener">Ver video</a></p>`:""}${/^data:image\//.test(b.img)?`<img src="${esc(b.img)}" alt="Captura de la build">`:""}<details><summary>Equipo y cálculos</summary><p>${esc(b.cfg.w?.name||"Braton Prime")}: ${M.filter(m=>m[0] in b.cfg.mods).map(m=>m[1]+" r"+esc(b.cfg.mods[m[0]])).join(", ")}</p>${detail(calc(b.cfg))}</details><button data-a="load" data-i="${i}">Cargar</button> <button data-a="fav" data-i="${i}">Fijar</button> <button data-a="cmpb" data-i="${i}">Comparar</button> <button data-a="del" data-i="${i}">Borrar</button></article>`).join("")||"<p>Todavía no hay builds. Arma una y guárdala.</p>"}
+;($("list")||{}).onclick=e=>{const {a,i}=e.target.dataset;if(!a)return;const b=B[i];
+ if(a=="fav")b.fav=!b.fav;
+ if(a=="del"){if(e.target.textContent!="Confirmar borrado"){e.target.textContent="Confirmar borrado";return}B.splice(i,1)}
+ if(a=="load"){M.forEach(m=>{$("on_"+m[0]).checked=m[0] in b.cfg.mods;$("r_"+m[0]).value=b.cfg.mods[m[0]]??m[3]});["gs","ms","fr","fa"].forEach(k=>$(k).value=b.cfg[k]);draw();return}
+ save();list()};
+;($("im")||{}).onchange=e=>{const f=e.target.files[0];img="";if(!f)return;if(f.size>1e6){$("msg").textContent="La imagen supera 1 MB.";return}const r=new FileReader();r.onload=()=>img=r.result;r.readAsDataURL(f)};
+;($("pub")||{}).onclick=()=>{if(!$("ti").value.trim()){$("msg").textContent="Escribe un título.";return}
+ B.unshift({title:$("ti").value,desc:$("de").value,video:$("vi").value.trim(),img,source:$("src").value,cfg:cfg(),date:new Date().toLocaleDateString("es")});
+ $("msg").textContent=save()?"Build guardada.":"No se pudo guardar; exporta el texto antes de cerrar.";list()};
+;($("ex")||{}).onclick=()=>{$("io").value=JSON.stringify(B);$("io").select()};
+;($("ip")||{}).onclick=()=>{try{const d=JSON.parse($("io").value).filter(b=>b&&b.cfg&&b.cfg.mods);B=d.concat(B);save();list()}catch(e){$("io").value="Ese texto no es una exportación válida."}};
+;($("th")||{}).onclick=()=>{const d=document.documentElement.dataset;d.theme=d.theme=="light"?"dark":"light"};
+document.addEventListener("input",draw);document.addEventListener("change",draw);;($("setA")||{}).onclick=()=>{A=calc(cfg());draw()};
+$("ti").value="Braton Prime corrosiva (ejemplo)";$("de").value="1. Consigue bajas seguidas para acumular Galvanized Chamber y Primary Merciless.\n2. No cortes la cadena: Merciless dura 4 s.";
+draw();list();
+let C=[];
+$("dl").innerHTML=["Warframes","Primary","Secondary","Melee","Pets","Sentinels","SentinelWeapons","Archwing","Arch-Gun","Arch-Melee","Mods","Arcanes"].map(f=>`<a href="https://cdn.jsdelivr.net/npm/warframe-items@latest/data/json/${f}.json" target="_blank" rel="noopener">${f}</a>`).join(", ");
+function idb(mode,fn){const o=indexedDB.open("forja",1);o.onupgradeneeded=()=>o.result.createObjectStore("c");o.onsuccess=()=>{const q=fn(o.result.transaction("c",mode).objectStore("c"));q.onsuccess=()=>{if(mode=="readonly"&&Array.isArray(q.result)){C=q.result;ready()}}}}
+function ready(){const fill=(id,a)=>{const s=$(id);s.length=1;[...new Set(a.filter(Boolean))].sort().forEach(v=>s.add(new Option(v,v)))};
+fill("cc",C.map(x=>x.category));fill("cp",C.flatMap(x=>[x.polarity,...(x.polarities||[])]));$("cs").textContent=C.length+" fichas cargadas.";show()}
+function stats(x){return Object.entries(x).filter(([k,v])=>!["uniqueName","imageName","imageUrl","patchlogs","drops","components","abilities","introduced","name"].includes(k)&&v!=null).map(([k,v])=>esc(k)+": "+esc(typeof v=="object"?JSON.stringify(v):v)).join("\n")}
+function show(){const q=$("cq").value.toLowerCase(),c=$("cc").value,p=$("cp").value;
+const f=C.filter(x=>x.name.toLowerCase().includes(q)&&(!c||x.category==c)&&(!p||x.polarity==p||(x.polarities||[]).includes(p)));
+$("cr").innerHTML=C.length?`<small>${f.length} resultados; se muestran hasta 30.</small>`+f.slice(0,30).map(x=>`<details><summary>${esc(x.name)} (${esc(x.category)})</summary>${/^https:\/\//.test(x.imageUrl)?`<img loading="lazy" width="128" src="${esc(x.imageUrl)}" alt="${esc(x.name)}" data-i="${esc(x.icon||"")}">`:""}<pre style="white-space:pre-wrap;overflow-wrap:anywhere">${stats(x)}</pre></details>`).join(""):""}
+;($("cf")||{}).onchange=async e=>{const bad=[];for(const f of e.target.files){try{const j=JSON.parse(await f.text());const d=(Array.isArray(j)?j:Object.entries(j).flatMap(([g,o])=>Object.entries(o).map(([u,x])=>({...x,uniqueName:u,category:g})))).filter(x=>x&&typeof x.name=="string");const m=new Map(C.map(x=>[x.uniqueName||x.name,x]));d.forEach(x=>m.set(x.uniqueName||x.name,x));C=[...m.values()]}catch(err){bad.push(f.name)}}
+ready();if(bad.length)$("cs").textContent+=" No se pudo leer: "+bad.join(", ");try{idb("readwrite",s=>s.put(C,"all"))}catch(err){}};
+["cq","cc","cp"].forEach(i=>($(i)||{}).oninput=show);
+try{idb("readonly",s=>s.get("all"))}catch(e){}
+
+const R=document.documentElement,POL={AP_ATTACK:"Madurai",AP_DEFENSE:"Vazarin",AP_TACTIC:"Naramon",AP_POWER:"Zenurik",AP_WARD:"Unairu",AP_PRECEPT:"Penjaga",AP_UMBRA:"Umbra"};
+R.dataset.shell="caelestial";Object.values(POL).forEach(v=>$("lp").add(new Option(v,v)));
+function hud(){const r=calc(cfg()),l=Math.floor(r.cc);
+$("st").innerHTML=`Disparo: <b>${n(r.shot)}</b><br>Sostenido: <b>${n(r.sus)}</b><br>Crítico: ${n(r.cc*100)}% (nivel ${l})<br>`+Object.entries(r.types).map(([k,x])=>`${k}: ${n(r.w.sc*100*x/r.hit)}%`).join("<br>");
+$("tel").textContent=`DMG ${n(r.shot)} | DPS ${n(r.sus)} | CC ${n(r.cc*100)}% | CD ${n(r.cd)}x`}
+function launch(){const q=$("lq").value.toLowerCase(),c=$("lc").value,p=$("lp").value;
+const f=C.filter(x=>x.name.toLowerCase().includes(q)&&(!c||x.category==c)&&(!p||[x.polarity,...(x.polarities||[])].some(v=>(POL[v]||v)==p)));
+$("lr").innerHTML=C.length?f.slice(0,20).map(x=>`<button class="it" data-n="${esc(x.name)}">${/^https:/.test(x.imageUrl)?`<img loading="lazy" alt="" src="${esc(x.imageUrl)}" data-i="${esc(x.icon||"")}">`:""}<span>${esc(x.name)}<br><small>${esc(x.category)}</small></span></button>`).join("")||"Sin resultados":"Carga warframe_db.min.json en Explorador."}
+document.addEventListener("error",e=>{const t=e.target;if(t.dataset&&t.dataset.i&&!t.dataset.r){t.dataset.r=1;t.src="https://browse.wf"+t.dataset.i}},true);
+["lq","lc","lp"].forEach(i=>($(i)||{}).oninput=launch);
+;($("bl")||{}).onclick=()=>{$("launch").hidden=!$("launch").hidden;launch()};
+document.addEventListener("keydown",e=>{if(e.key=="Escape")$("launch").hidden=true});
+;($("shell")||{}).onchange=e=>R.dataset.shell=e.target.value;
+;($("perf")||{}).onclick=()=>R.toggleAttribute("data-perf");
+function buffs(){$("gs").value=$("bg").checked?5:0;$("ms").value=$("bm").checked?12:0;$("fr").value=$("bh").checked?$("bv").value:0;draw();hud()}
+document.addEventListener("input",hud);
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b){
+if(b.dataset.go){$("launch").hidden=true;$(b.dataset.go).closest("section").scrollIntoView()}
+if(b.dataset.n){$("cq").value=b.dataset.n;show();$("launch").hidden=true;$("cq").closest("section").scrollIntoView()}
+if(b.dataset.a=="cmpb"){A=calc(B[b.dataset.i].cfg);draw();$("cmp").scrollIntoView()}}hud()});
+;($("wall")||{}).onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d");x.drawImage(im,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let t=[0,0,0],w=0;
+for(let i=0;i<d.length;i+=4){const k=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])+1;for(let j=0;j<3;j++)t[j]+=d[i+j]*k;w+=k}
+const a=t.map(v=>Math.round(v/w*.6+102));R.style.setProperty("--accent-color",`rgb(${a})`);URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
+hud();
+
+const V={load:$("cf").closest("section"),equip:$("mods").closest("section"),result:$("out").closest("section"),publish:$("ti").closest("section"),builds:$("list").closest("section"),search:$("launch")};
+const NAMES={home:"Inicio",search:"Explorador",builds:"Guardadas",compare:"Comparar",publish:"Publicar"},SHOW={home:["load"],search:["load","search"],builds:["builds"],compare:["equip","result"],publish:["publish"]},main=document.querySelector("main");
+main.append(V.search);$("q").closest("section").classList.add("off");$("launch").hidden=false;
+$("menu").append($("th"));
+V.equip.append(main.querySelector("p"));V.load.querySelector("h2").textContent="1. Cargar datos";V.equip.querySelector("h2").textContent="2. Elegir equipo y mods: Braton Prime";V.result.querySelector("h2").textContent="3. Ver resultado, comparar o publicar";
+V.equip.insertAdjacentHTML("beforeend",`<div class="row"><details><summary>Estadísticas</summary><div id="st2"></div></details><details><summary>Buffs</summary><small>Suman bonos condicionales: cambian las tres cifras de arriba.</small><label><input type="checkbox" id="bg" checked> Galvanized al máximo</label><label><input type="checkbox" id="bm" checked> Arcano al máximo</label><label><input type="checkbox" id="bh"> Habilidad: +<input type="number" id="bv" value="0" style="width:70px">% de cadencia</label></details></div><button id="rs">↺ Restablecer</button>`);
+["bg","bm","bh","bv"].forEach(i=>($(i)||{}).onchange=buffs);
+$("setA").textContent="Comparar con otra build";V.equip.querySelector("h2").after($("setA"));
+let view="home",open=false,tm;
+function toast(t){$("toast").textContent=t;$("toast").classList.add("on");clearTimeout(tm);tm=setTimeout(()=>$("toast").classList.remove("on"),1800)}
+function menu(o){$("menu").hidden=!o;$("mt").textContent=o?"▴":"▾";$("mt").setAttribute("aria-expanded",o)}
+function go(v){view=v;for(const k in V)V[k].classList.toggle("on",SHOW[v].includes(k));$("vn").textContent=NAMES[v];document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("act",b.dataset.v==v));menu(false);cta();kpi();if(v=="search"){$("launch").hidden=false;launch()}scrollTo(0,0)}
+let sy=false,warn="";
+function cta(){const load=SHOW[view].includes("load"),e=load&&!C.length;$("cta").innerHTML=sy?"<small>Sincronizando catálogo…</small>":load&&(e||warn)?`<small>${warn}</small><br><button id="pick">Cargar warframe_db.min.json</button>`:"";if(V.load)V.load.classList.toggle("off",e)}
+function kpi(){const r=calc(cfg()),f=x=>x.toLocaleString("es",{maximumFractionDigits:1});$("kpi").hidden=!SHOW[view].includes("result");
+if($("st2"))$("st2").innerHTML=$("st").innerHTML;
+$("kpi").innerHTML=`<div><small>Por disparo</small><b>${f(r.shot)}</b></div><div><small>DPS sostenido</small><b>${f(r.sus)}</b></div><div><small>Crítico / Estado</small><b>${f(r.cc*100)}% / ${f(W.sc*100)}%</b></div>`}
+detail=r=>{const rows=[["Daño base",n(r.bd)+"x","1 + Serration + Merciless"],["Por proyectil",n(r.hit),Object.entries(r.types).map(([k,x])=>k+" "+n(x)).join(" + ")],["Multidisparo",n(r.multi)+"x","1 + bonos de multidisparo"],["Crítico",n(r.cc*100)+"%",n(r.w.cc*100)+"% × (1 + bono); nivel "+Math.floor(r.cc)],["Mult. crítico",n(r.cd)+"x",n(r.w.cd)+" × (1 + bono)"],["Promedio crítico",n(r.crit),"1 + prob. × (mult. − 1)"],["Facción",n(r.fac)+"x","1 + bono"],["Por disparo",n(r.shot),"proyectil × crítico × multidisparo × facción"],["Ráfaga",n(r.burst),"disparo × "+n(r.fr)+" disparos/s"],["Sostenido",n(r.sus),"ráfaga × "+n(r.tm)+" / ("+n(r.tm)+" + "+n(r.rl)+")"],...Object.entries(r.types).map(([k,x])=>["Estado "+k,n(r.w.sc*100*x/r.hit)+"%",n(r.w.sc*100)+"% × peso del tipo"])];
+return `<details class="calc"${open?" open":""}><summary>Ver cálculo</summary><table><tr><td>Concepto<td>Valor</tr>${rows.map(a=>`<tr tabindex="0"><td>${a[0]}<small>${a[2]}</small><td>${a[1]}</tr>`).join("")}</table></details>`};
+const old=ready;ready=()=>{old();apply();cta();kpi()};
+const FILES={warframes:"Warframes",weapons:"Weapons",mods:"Upgrades",arcanes:"Arcanes",sentinels:"Sentinels"};
+const get=async f=>{for(const u of["https://browse.wf/"+f,"https://browse.wf/warframe-public-export-plus/"+f]){const r=await fetch(u,{signal:AbortSignal.timeout(20000)}).catch(()=>null);if(r&&r.ok)return r.json()}throw Error(f)};
+const ents=d=>Array.isArray(d)?d.map(x=>[x.uniqueName,x]):Object.entries(d);
+const WEAP=["LongGuns","Pistols","Melee","SpaceGuns","SpaceMelee","SentinelWeapons","SpecialItems"],SUIT=["Suits","SpaceSuits","MechSuits"];
+function build(es,en,raw,ab,im){const tr=v=>typeof v=="string"?es[v]||en[v]||v:Array.isArray(v)?v.map(tr):v&&typeof v=="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,tr(x)])):v;
+const out=[];for(const g in raw)for(const[id,x]of ents(raw[g])){const name=tr(x.name);
+if(!name||typeof name!="string"||name.startsWith("/"))continue;
+if(g=="warframes"&&x.productCategory&&!SUIT.includes(x.productCategory))continue;
+if(g=="weapons"&&(!x.behaviours?.length||!WEAP.includes(x.productCategory)))continue;
+if(g=="mods"&&(!(x.levelStats||x.description||x.upgradeEntries)||!(x.compat||x.compatName||x.type)))continue;
+if(g=="arcanes"&&x.excludeFromCodex)continue;
+const m=im[x.icon]||{},last=x.levelStats?.at(-1)?.stats||[];
+const o={...tr(x),name,uniqueName:id,category:g,nameEn:en[x.name]||x.name,englishName:en[x.name]||x.name,maxEn:last.map(t=>en[t]||t).join(" ")};
+if(x.abilities)o.abilities=x.abilities.map(a=>tr(typeof a=="string"?ab[a]||a:a));
+if(x.icon)o.imageUrl=m.forumName?`https://invisioncic.com${m.forumName}.png`:m.contentHash?`https://warframe.com${x.icon}!${m.contentHash}`:`https://browse.wf${x.icon}`;
+out.push(o)}return out}
+function apply(){const cur=W.name!="Braton Prime"&&{...W};if(cur)Object.assign(W,BRATON,{dmg:{...BRATON.dmg}});setTimeout(()=>{if(cur){Object.assign(W,cur);draw();kpi()}});const find=(g,nm)=>C.find(x=>x.category==g&&(x.nameEn||x.name)==nm);
+const w=find("weapons","Braton Prime");if(w&&w.damagePerShot){const d=w.damagePerShot;W.dmg={Impacto:d[0],"Perforación":d[1],Cortante:d[2]};
+for(const[k,f]of[["cc","criticalChance"],["cd","criticalMultiplier"],["sc","procChance"],["fr","fireRate"],["mag","magazineSize"],["rl","reloadTime"]])if(w[f]>0)W[k]=w[f];if(W.name=="Braton Prime")Object.assign(BRATON,W,{dmg:{...W.dmg}})}
+for(const m of M){const x=find(m[2]=="arcano"?"arcanes":"mods",m[1]);if(!x)continue;const v=/\+(\d+(?:\.\d+)?)%/.exec(x.maxEn||"");if(v){m[7]=v[1]/100;m[8]=1}
+const max=x.fusionLimit;if(m[2]!="arcano"&&max>0){m[3]=max;if(x.baseDrain>0)m[4]=x.baseDrain+max;const i=$("r_"+m[0]);if(i){i.max=max;i.value=max}}
+const t=$("on_"+m[0])?.parentElement.querySelector("small");if(t)t.textContent=v?x.src||"browse.wf":"referencia"}
+draw()}
+function store(k,v){try{idb("readwrite",o=>o.put(v,k))}catch(e){}}
+function stamp(t){$("upd").textContent="Actualizar datos"+(t?" ("+new Date(t).toLocaleDateString("es")+")":"")}
+async function fromBrowse(){const[es,en,ab,im,...raw]=await Promise.all(["dict.es.json","dict.en.json","ExportAbilities.json","ExportImages.json",...Object.values(FILES).map(f=>`Export${f}.json`)].map(get));
+return build(es,en,Object.fromEntries(Object.keys(FILES).map((k,i)=>[k,raw[i]])),ab,im)}
+async function fromWfcd(){const src={Warframes:"warframes",Primary:"weapons",Secondary:"weapons",Melee:"weapons",Mods:"mods",Arcanes:"arcanes"};
+const all=await Promise.all(Object.entries(src).map(async([f,g])=>{const r=await fetch(`https://cdn.jsdelivr.net/npm/warframe-items@latest/data/json/${f}.json`,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error(f);
+return(await r.json()).filter(x=>x&&x.name&&!x.name.startsWith("/")&&!x.excludeFromCodex&&(g!="mods"||((x.levelStats||x.description)&&(x.compatName||x.type)))).map(x=>{const d=x.damage,o={...x,category:g,nameEn:x.name,englishName:x.name,src:"WFCD",maxEn:(x.levelStats?.at(-1)?.stats||[]).join(" ")};
+delete o.patchlogs;delete o.drops;delete o.components;
+if(x.polarity)o.polarity=x.polarity[0].toUpperCase()+x.polarity.slice(1);
+if(x.polarities)o.polarities=x.polarities.map(v=>v[0].toUpperCase()+v.slice(1));
+if(d&&typeof d=="object")o.damagePerShot=[d.impact||0,d.puncture||0,d.slash||0];
+if(x.imageName)o.imageUrl="https://cdn.warframestat.us/img/"+x.imageName;return o})}));return all.flat()}
+async function sync(){if(sy)return;sy=true;warn="";cta();let list=[];
+for(const source of[fromBrowse,fromWfcd]){try{list=await source()}catch(e){list=[]}if(list.length)break}
+sy=false;if(!list.length){warn="No se pudo descargar el catálogo (red o CORS).";cta();return}
+C=list;ready();const t=Date.now();store("all",C);store("date",t);stamp(t);toast("Catálogo actualizado")}
+$("menu").insertAdjacentHTML("beforeend",'<button id="upd">Actualizar datos</button>');
+$("upd").onclick=()=>{menu(false);sync()};
+try{idb("readonly",o=>{const q=o.get("date");q.addEventListener("success",()=>{if(q.result){stamp(q.result)}else sync()});return q})}catch(e){sync()}
+document.addEventListener("toggle",e=>{if(e.target.matches("#out .calc"))open=e.target.open},true);
+;($("mt")||{}).onclick=()=>menu($("menu").hidden);
+document.addEventListener("keydown",e=>{if(e.key=="Escape")menu(false);if(e.key=="Enter"&&e.target.matches("tr"))e.target.classList.toggle("o")});
+document.addEventListener("input",()=>{hud();kpi()});document.addEventListener("change",kpi);
+document.addEventListener("click",e=>{const tr=e.target.closest("tr");if(tr)tr.classList.toggle("o");const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.v)go(d.v);if(d.n)go("search");if(d.a=="cmpb")go("compare");if(d.a=="load"){go("compare");toast("Build cargada")}
+if(b.id=="pick")$("cf").click();if(b.id=="setA")toast("Guardada en A. Cambia mods y mira Resultado.");if(b.id=="pub")toast($("msg").textContent);
+if(b.id=="rs"){M.forEach(m=>{$("on_"+m[0]).checked=true;$("r_"+m[0]).value=m[3]});$("bg").checked=$("bm").checked=true;$("bh").checked=false;$("fa").value=0;buffs();kpi();toast("Valores restablecidos")}});
+const box=document.createElement("div");box.id="cat";box.innerHTML='<input id="xq" type="search" placeholder="Buscar en el catálogo" aria-label="Buscar en el catálogo"><div id="xc"></div><div id="xr"></div><button id="xm" hidden>Ver más</button>';
+main?.prepend(box);
+const CATS=["Warframes","Armas primarias","Armas secundarias","Cuerpo a cuerpo","Archwings","Mods","Arcanos"];
+let sel="",lim=30,found=[];
+const isAw=x=>/^<ARCHWING>/i.test(x.name)||["SpaceSuits","SpaceGuns","SpaceMelee"].includes(x.productCategory);
+const catOf=x=>isAw(x)?"Archwings":x.category=="warframes"?"Warframes":x.category=="mods"?"Mods":x.category=="arcanes"?"Arcanos":x.category=="weapons"?({LongGuns:"Armas primarias",Pistols:"Armas secundarias",Melee:"Cuerpo a cuerpo"})[x.productCategory]||"Otras armas":x.category=="sentinels"?"Compañeros":"Otros";
+const clean=x=>String(x.name).replace(/^<ARCHWING>\s*/i,"");
+function cat(){const q=($("xq")?.value||"").trim().toLowerCase(),on=q.length>=2;
+if($("xc"))$("xc").innerHTML=CATS.map(c=>`<button data-c="${c}" aria-expanded="${sel==c}" class="${sel==c?"act":""}">${c} <small>${C.filter(x=>catOf(x)==c).length}</small></button>`).join("");
+found=sel||on?C.filter(x=>(!sel||catOf(x)==sel)&&(!on||clean(x).toLowerCase().includes(q))):[];
+if($("xr"))$("xr").innerHTML=found.slice(0,lim).map(x=>`<button type="button" class="ir" data-item-id="${esc(x.uniqueName||x.name)}"><span>${esc(clean(x))}${sel?"":` <small>${catOf(x)}</small>`}</span><span>›</span></button>`).join("")||(sel||on?`<p><small>${C.length?"Sin coincidencias.":"Todavía no hay catálogo cargado."}</small></p>`:"");
+if($("xm"))$("xm").hidden=found.length<=lim}
+$("xq")?.addEventListener("input",()=>{lim=30;cat()});
+$("xc")?.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;sel=sel==b.dataset.c?"":b.dataset.c;lim=30;cat()});
+$("xm")?.addEventListener("click",()=>{lim+=30;cat()});
+const ready0=ready;ready=()=>{if(C.length)warn="";ready0();cat()};
+const go0=go;go=v=>{go0(v);box.hidden=!["home","search"].includes(v)};
+const DT=["Impacto","Perforación","Cortante","Calor","Frío","Electricidad","Toxina","Explosivo","Radiación","Gas","Magnético","Viral","Corrosivo"];
+const DK=["impact","puncture","slash","heat","cold","electricity","toxin","blast","radiation","gas","magnetic","viral","corrosive"];
+const DI=["IMPACT","PUNCTURE","SLASH","FIRE","FREEZE","ELECTRICITY","POISON","EXPLOSION","RADIATION","GAS","MAGNETIC","VIRAL","CORROSIVE"];
+const findDT=o=>{if(!o||typeof o!="object")return;if(Object.keys(o).some(k=>k.startsWith("DT_")))return o;for(const v of Object.values(o)){const r=findDT(v);if(r)return r}};
+function dmg(x){let a=[];if(x.damage&&typeof x.damage=="object")a=DK.map(k=>+x.damage[k]||0);else if(x.damagePerShot)a=x.damagePerShot;else{const o=findDT(x.behaviours);if(o)a=DI.map(k=>+o["DT_"+k]||0)}
+return Object.fromEntries(DT.map((t,i)=>[t,+a[i]||0]).filter(e=>e[1]>0))}
+const f1=v=>Number(v).toLocaleString("es",{maximumFractionDigits:1});
+const txt=v=>String(Array.isArray(v)?v.join(" "):v??"").replace(/<[^>]*>/g,"").replace(/\\n|\s+/g," ").trim();
+const grid=a=>`<div class="fg">${a.filter(e=>e[1]!=null&&e[1]!=="").map(([k,v])=>`<div><small>${k}</small><br><b>${esc(v)}</b></div>`).join("")}</div>`;
+const num=(v,fn=f1)=>v==null||isNaN(v)?null:fn(v);
+const ONE={"Cuerpo a cuerpo":"Cuerpo a cuerpo","Armas primarias":"Arma primaria","Armas secundarias":"Arma secundaria","Warframes":"Warframe","Mods":"Mod","Arcanos":"Arcano","Archwings":"Archwing","Compañeros":"Compañero","Otras armas":"Arma"};
+const modId=x=>M.find(m=>m[1]==(x.nameEn||x.name))?.[0];
+const usable=x=>["mods","arcanes"].includes(x.category)?!!modId(x):x.category=="weapons"&&Object.keys(dmg(x)).length>0&&x.criticalChance!=null&&x.fireRate>0;
+function ficha(x){const c=catOf(x),d=dmg(x),melee=c=="Cuerpo a cuerpo";let main=[];
+if(["mods","arcanes"].includes(x.category)){const max=x.category=="mods"?x.fusionLimit:x.levelStats?x.levelStats.length-1:null;
+main=[["Polaridad",x.polarity?POL[x.polarity]||x.polarity:null],["Rango máximo",max],["Capacidad máx.",x.category=="mods"&&x.baseDrain>=0?x.baseDrain+(x.fusionLimit||0):null]];}
+else if(x.health!=null)main=[["Salud",num(x.health)],["Escudo",num(x.shield)],["Armadura",num(x.armor)],["Energía",num(x.power)],["Velocidad",num(x.sprintSpeed??x.sprint)]];
+else{const total=x.totalDamage??Object.values(d).reduce((a,b)=>a+b,0);
+main=[["Daño total",total?f1(total):null],["Prob. crítica",num(x.criticalChance,v=>f1(v*100)+"%")],["Mult. crítico",num(x.criticalMultiplier,v=>f1(v)+"x")],["Estado",num(x.procChance,v=>f1(v*100)+"%")],["Cadencia / Vel. ataque",num(x.fireRate)]];
+if(melee)main.push(["Alcance",num(x.range,v=>f1(v)+" m")],["Ataque pesado",num(x.heavyAttackDamage)])}
+const eff=txt(x.levelStats?.at(-1)?.stats);
+const sec=[["Cargador","magazineSize"],["Recarga (s)","reloadTime"],["Multidisparo","multishot"],["Golpe de caída","slamAttack"],["Daño radial de caída","slamRadialDamage"],["Radio de caída","slamRadius"],["Ataque deslizante","slideAttack"],["Ángulo de bloqueo","blockingAngle"],["Duración de combo (s)","comboDuration"],["Continuidad de golpe","followThrough"],["Preparación (s)","windUp"]].filter(e=>typeof x[e[1]]=="number");
+return `<div class="fh">${/^https:/.test(x.imageUrl)?`<img width="88" alt="" src="${esc(x.imageUrl)}" data-i="${esc(x.icon||"")}">`:""}<div><b>${esc(clean(x))}</b><br><small>${ONE[c]||"Objeto"}${x.masteryReq!=null?" · Maestría "+esc(x.masteryReq):""}</small></div></div>
+<p>${esc(txt(x.description))}</p>${grid(main)}${Object.keys(d).length?`<p>${Object.entries(d).map(([k,v])=>`<span class="tag">${k} ${f1(v)}</span>`).join("")}</p>`:""}${eff?`<p>${esc(eff)}</p>`:""}
+${usable(x)?'<button data-use>Usar en calculadora</button>':""}
+<details><summary>Más detalles</summary><table><tr><td>Concepto<td>Valor</tr>${sec.map(([k,f])=>`<tr><td>${k}<td>${f1(x[f])}</tr>`).join("")}</table><details><summary><small>Ver datos técnicos</small></summary><pre>${esc(JSON.stringify(x,null,1))}</pre></details></details>`}
+function title(){const h=V.equip?.querySelector("h2");if(h)h.textContent="2. Elegir equipo y mods: "+W.name}
+const historyStack=[];let cur=null,saved=null,inner=false;
+const top1=document.createElement("div"),bot=document.createElement("div");top1.id="det";bot.id="det2";main?.prepend(top1);main?.append(bot);
+$("vn")?.insertAdjacentHTML("beforebegin",'<button type="button" id="bk" aria-label="Volver atrás" hidden>‹</button><button type="button" id="hm" aria-label="Volver al inicio" hidden>⌂</button>');
+const rifle=x=>catOf(x)=="Armas primarias"&&/rifle/i.test([x.type,x.holsterCategory,x.uniqueName].join(" "));
+const cells=a=>`<div class="k3">${a.map(([k,v])=>`<div><small>${k}</small><b>${esc(v??"—")}</b></div>`).join("")}</div>`;
+const table=a=>a.length?`<table><tr><td>Concepto<td>Valor</tr>${a.map(([k,v])=>`<tr><td>${k}<td>${esc(v)}</tr>`).join("")}</table>`:"<p><small>Sin datos adicionales.</small></p>";
+function restore(){if(!saved)return;Object.assign(W,saved.w);M.forEach(m=>{const a=$("on_"+m[0]),r=$("r_"+m[0]),v=saved.m[m[0]];if(a)a.checked=v[0];if(r)r.value=v[1]});["fr","fa"].forEach(k=>{if($(k))$(k).value=saved[k]});saved=null;title();draw()}
+function leave(){restore();cur=null;document.body.classList.remove("nm","nw","isd");top1.innerHTML=bot.innerHTML="";["bk","hm"].forEach(i=>{if($(i))$(i).hidden=true})}
+function render(x){leave();cur=x;const c=catOf(x),d=dmg(x),isMod=["mods","arcanes"].includes(x.category),isW=x.category=="weapons"&&usable(x),isF=x.health!=null;
+document.body.classList.add("isd");inner=true;go("compare");inner=false;
+V.equip?.classList.toggle("on",isW);V.result?.classList.toggle("on",isW);document.body.classList.toggle("nw",!isW);document.body.classList.toggle("nm",isW&&!rifle(x));
+["bk","hm"].forEach(i=>{if($(i))$(i).hidden=false});if($("vn"))$("vn").textContent=clean(x);
+top1.innerHTML=`${/^https:/.test(x.imageUrl)?`<img class="big-img" alt="" src="${esc(x.imageUrl)}" data-i="${esc(x.icon||"")}">`:""}<h2>${esc(clean(x))}</h2><small>${ONE[c]||"Objeto"}${x.masteryReq!=null?" · Maestría "+esc(x.masteryReq):""}</small><p>${esc(txt(x.description))}</p>`;
+const sec=[["Cargador","magazineSize"],["Recarga (s)","reloadTime"],["Multidisparo","multishot"],["Alcance (m)","range"],["Ataque pesado","heavyAttackDamage"],["Golpe de caída","slamAttack"],["Daño radial de caída","slamRadialDamage"],["Radio de caída","slamRadius"],["Ataque deslizante","slideAttack"],["Ángulo de bloqueo","blockingAngle"],["Duración de combo (s)","comboDuration"],["Continuidad de golpe","followThrough"],["Preparación (s)","windUp"],["Velocidad","sprintSpeed"]].filter(e=>typeof x[e[1]]=="number").map(([k,f])=>[k,f1(x[f])]);
+bot.innerHTML=`${Object.keys(d).length?`<p>${Object.entries(d).map(([k,v])=>`<span class="tag">${k} ${f1(v)}</span>`).join("")}</p>`:""}<details><summary>Más detalles</summary>${table(sec)}</details>${isW?'<button type="button" id="pb">Publicar esta build</button>':""}`;
+if(isW){saved={w:{...W,dmg:{...W.dmg}},fr:$("fr")?.value,fa:$("fa")?.value,m:Object.fromEntries(M.map(m=>[m[0],[$("on_"+m[0])?.checked,$("r_"+m[0])?.value]]))};
+const melee=c=="Cuerpo a cuerpo";Object.assign(W,{name:clean(x),dmg:d,cc:x.criticalChance,cd:x.criticalMultiplier||1,sc:x.procChance||0,fr:x.fireRate,mag:melee?1e9:x.magazineSize||1e9,rl:melee?0:x.reloadTime||0});
+if(!rifle(x))M.forEach(m=>{const i=$("on_"+m[0]);if(i)i.checked=false});["fr","fa"].forEach(k=>{if($(k))$(k).value=0});
+const h=V.equip?.querySelector("h2");if(h)h.textContent="Mods y rangos";
+if(!rifle(x))top1.innerHTML+="<p><small>Todavía no hay mods compatibles programados para esta arma: las cifras son sin mods.</small></p>";draw();kpi()}
+else if(isF)top1.innerHTML+=cells([["Salud / Escudo",f1(x.health)+" / "+f1(x.shield||0)],["Armadura",num(x.armor)],["Energía",num(x.power)]])+"<p><small>Los mods de Warframe todavía no se calculan.</small></p>";
+else if(isMod){const L=x.levelStats||[],max=x.fusionLimit??Math.max(0,L.length-1),pol=x.polarity?POL[x.polarity]||x.polarity:"—";
+top1.innerHTML+=`<div id="mk"></div><label>Rango <input type="number" id="mr" min="0" max="${max}" value="${max}"></label>${modId(x)?'<button type="button" id="use">Usar en calculadora</button>':""}`;
+const upd=()=>{const r=Math.min(max,Math.max(0,Math.round(+$("mr")?.value||0)));if($("mk"))$("mk").innerHTML=cells([["Rango máx.",max],["Capacidad / Polaridad",(x.category=="mods"&&x.baseDrain>=0?x.baseDrain+r:"—")+" / "+pol],["Efecto principal",txt(L[r]?.stats)||"—"]])};$("mr")?.addEventListener("input",upd);upd()}
+else top1.innerHTML+="<p><small>Faltan datos para calcular este objeto.</small></p>";
+scrollTo(0,0)}
+const go1=go;go=v=>{if(cur&&!inner){leave();historyStack.length=0}go1(v)};
+function back(){const h=historyStack.pop();if(!h)return home();leave();go(h.view);scrollTo(0,h.y)}
+function home(){historyStack.length=0;leave();sel="";lim=30;if($("xq"))$("xq").value="";go("home");cat()}
+$("xr")?.addEventListener("click",e=>{const t=e.target.closest("[data-item-id]");if(!t)return;const x=found.find(i=>(i.uniqueName||i.name)==t.dataset.itemId);if(!x)return;historyStack.push({view,y:scrollY});render(x)});
+bot.addEventListener("click",e=>{if(!e.target.closest("#pb"))return;saved=null;go("publish");title()});
+$("rs")?.addEventListener("click",()=>{Object.assign(W,BRATON,{dmg:{...BRATON.dmg}});title();draw();kpi()});
+$("bk")?.addEventListener("click",back);$("hm")?.addEventListener("click",home);
+top1.addEventListener("click",e=>{if(!e.target.closest("#use")||!cur)return;const id=modId(cur);home();go("compare");const i=$("on_"+id);if(i)i.checked=true;draw();kpi();toast("Mod activado")});
+$("list")?.addEventListener("click",e=>{const d=e.target.dataset;if(d?.a!="load")return;const b=B[d.i];if(!b)return;Object.assign(W,b.cfg.w||BRATON,{dmg:{...(b.cfg.w||BRATON).dmg}});title();draw();kpi()});
+const rec=document.createElement("div"),eq=document.createElement("div");rec.id="rec";eq.id="eq";$("kpi")?.after(rec);main?.append(eq);
+const RB="Serration,Galvanized Chamber,Point Strike,Vital Sense,Stormbringer,Infected Clip,Primary Merciless";
+const LISTS={rifle:{c:RB,s:"Serration,Galvanized Chamber,Stormbringer,Infected Clip,Primary Merciless"},
+shotgun:{c:"Point Blank,Hell's Chamber,Blunderbuss,Ravage,Charged Shell,Contagious Spread,Primary Merciless",s:"Point Blank,Hell's Chamber,Toxic Barrage,Frigid Blast,Charged Shell,Primary Merciless"},
+pistol:{c:"Hornet Strike,Barrel Diffusion,Pistol Gambit,Target Cracker,Convulsion,Pathogen Rounds,Secondary Merciless",s:"Hornet Strike,Barrel Diffusion,Pistol Pestilence,Jolt,Secondary Merciless"},
+melee:{c:"Pressure Point,True Steel,Organ Shatter,Fury,Shocking Touch,Fever Strike,Melee Influence",s:"Pressure Point,Weeping Wounds,Fury,Shocking Touch,Fever Strike,Melee Influence"},
+aw:{c:"Rubedo-Lined Barrel,Dual Rounds,Parallax Scope,Hollowed Bullets",s:"Rubedo-Lined Barrel,Dual Rounds,Magma Chamber"}};
+const en=x=>String(x.englishName||x.nameEn||x.name).replace(/^<ARCHWING>\s*/i,"");
+const byEn=n=>C.find(x=>["mods","arcanes"].includes(x.category)&&en(x)==n);
+const cls=x=>{const c=catOf(x),t=[x.type,x.holsterCategory,x.uniqueName].join(" ");return c=="Archwings"&&x.category=="weapons"?(x.productCategory=="SpaceMelee"?"":"aw"):c=="Cuerpo a cuerpo"?"melee":c=="Armas secundarias"?"pistol":c=="Armas primarias"?(/shotgun/i.test(t)?"shotgun":"rifle"):""};
+function plan(x){if(x.category=="weapons"){const k=cls(x),cc=x.criticalChance||0,cd=x.criticalMultiplier||0,sc=x.procChance||0,fr=x.fireRate||0,top=Object.entries(dmg(x)).sort((a,b)=>b[1]-a[1])[0]?.[0]||"—";
+const f=cc>=.2&&sc>=.2?"Híbrido crítico + estado":cc>=.25&&cd>=2?"Crítico puro":sc>=.2?"Estado / "+top:fr>=8?"Cadencia / DPS sostenido":cc>=sc?"Crítico puro":"Estado / "+top;
+return{t:f,why:`Crítico ${f1(cc*100)}% y ${f1(cd)}x, estado ${f1(sc*100)}%, cadencia ${f1(fr)}, daño dominante: ${top}.`,list:(LISTS[k]?.[f.startsWith("Estado")?"s":"c"]||"").split(",").filter(Boolean),apply:k=="rifle"&&usable(x)}}
+if(x.health!=null){const aw=catOf(x)=="Archwings",tank=(x.armor||0)>=200;const l=aw?["Enhanced Durability","Argon Plating"]:[tank?"Vitality":"Redirection",tank?"Steel Fiber":"Vitality",(x.power||0)<175?"Flow":"Streamline","Intensify","Arcane Guardian","Arcane Energize"];
+return{t:tank?"Base de supervivencia por salud y armadura":"Base de supervivencia por escudo",why:`Salud ${f1(x.health)}, escudo ${f1(x.shield||0)}, armadura ${f1(x.armor||0)}, energía ${f1(x.power||0)}.`,list:l,apply:false}}
+return null}
+function targets(x){const n=en(x);let k=Object.keys(LISTS).find(k=>(LISTS[k].c+","+LISTS[k].s).split(",").includes(n));let stat="totalDamage",pool;
+if(["Vitality","Redirection","Steel Fiber","Flow"].includes(n)){stat={Vitality:"health",Redirection:"shield","Steel Fiber":"armor",Flow:"power"}[n];pool=C.filter(i=>catOf(i)=="Warframes")}
+else if(k){if(/Point|Vital|Gambit|Cracker|Blunderbuss|Ravage|Steel|Organ/.test(n))stat="criticalChance";else if(/Storm|Infected|Convulsion|Pathogen|Weeping|Jolt|Pestilence|Barrage/.test(n))stat="procChance";pool=C.filter(i=>i.category=="weapons"&&cls(i)==k)}
+else return[];
+const val=i=>stat=="totalDamage"?Object.values(dmg(i)).reduce((a,b)=>a+b,0):+i[stat]||0;return pool.sort((a,b)=>val(b)-val(a)).slice(0,3)}
+const wiki=n=>`<a class="wk" target="_blank" rel="noopener noreferrer" href="https://warframe.fandom.com/wiki/${encodeURIComponent(n.replace(/ /g,"_"))}">Wiki</a>`;
+const card=(x,name,rank)=>`<div>${x&&/^https:/.test(x.imageUrl)?`<img class="ci" loading="lazy" alt="" src="${esc(x.imageUrl)}" data-i="${esc(x.icon||"")}">`:'<span class="ph">Sin imagen</span>'}<b>${esc(x?clean(x):name)}</b><small>${rank==null?"":"Rango "+esc(rank)}</small>${wiki(x?en(x):name)}</div>`;
+function cards(){if(!cur){eq.innerHTML="";return}let list=[];
+if(cur.category=="weapons"&&usable(cur))list=M.filter(m=>$("on_"+m[0])?.checked).map(m=>[byEn(m[1]),m[1],$("r_"+m[0])?.value]);
+if(!list.length)list=(plan(cur)?.list||[]).map(n=>{const x=byEn(n);return x&&[x,n,x.fusionLimit??(x.levelStats?x.levelStats.length-1:null)]}).filter(Boolean);
+eq.innerHTML=`<h2>Equipo y referencias de la build</h2><div class="cards">${card(cur,clean(cur))}${list.map(a=>card(...a)).join("")}</div>`}
+const leave0=leave;leave=()=>{leave0();rec.innerHTML=eq.innerHTML=""};
+const render0=render;render=x=>{render0(x);const p=plan(x);let h="";
+if(p){const names=p.list.filter(n=>byEn(n)||(p.apply&&RB.includes(n)));
+h=`<h2>Build recomendada: ${esc(p.t)}</h2><p>${esc(p.why)}</p><p>${names.map(n=>`<span class="tag">${esc(byEn(n)?clean(byEn(n)):n)}</span>`).join("")||"<small>No encontré mods sugeridos en el catálogo.</small>"}</p>${p.apply?'<button type="button" id="ar">Aplicar build recomendada</button>':"<p><small>La calculadora todavía no aplica estos mods.</small></p>"}`}
+else{const t=targets(x);h=`<h2>Dónde puede rendir mejor</h2><p>${t.map(i=>`<span class="tag">${esc(clean(i))}</span>`).join("")||"<small>Sin una sugerencia fiable para este objeto.</small>"}</p>${t.length?"<small>Ordenado por la estadística base que este mod aprovecha.</small>":""}`}
+rec.innerHTML=h+"<p><small>Cálculo automático con estadísticas base. No es una guía del parche ni una prueba de la comunidad.</small></p>";
+top1.querySelector("h2")?.insertAdjacentHTML("afterend",wiki(en(x))+"<br>");cards()};
+rec.addEventListener("click",e=>{if(!e.target.closest("#ar")||!cur)return;const l=plan(cur).list;
+M.forEach(m=>{const a=$("on_"+m[0]),r=$("r_"+m[0]);if(a)a.checked=l.includes(m[1]);if(r)r.value=m[3]});if($("bg"))$("bg").checked=true;if($("bm"))$("bm").checked=true;buffs();kpi();cards();toast("Build recomendada aplicada")});
+document.addEventListener("change",()=>{if(cur)cards()});
+[top1,eq].forEach(el=>el.addEventListener("error",e=>{const t=e.target;if(t.tagName!="IMG")return;t.dataset.n=+(t.dataset.n||0)+1;if(!t.dataset.i||t.dataset.n>1){const f=document.createElement("span");f.className="ph";f.textContent="Sin imagen";t.replaceWith(f)}},true));
+const KEY="forja_wf_actividad_v1",hs=document.createElement("div");hs.id="hist";box.append(hs);
+const fresh=()=>({builds:{},recentSearches:[],ts:0});
+const valid=d=>d&&typeof d=="object"&&Array.isArray(d.recentSearches)?{builds:d.builds&&typeof d.builds=="object"?d.builds:{},recentSearches:d.recentSearches,ts:+d.ts||0}:null;
+const state={actividad:null};let loaded=false,ask=false,touched=false,pending=null;
+try{state.actividad=valid(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+state.actividad=state.actividad||fresh();
+const done=d=>{if(d&&!touched&&d.ts>state.actividad.ts)state.actividad=d;if(!loaded){loaded=true;hist()}};
+try{idb("readonly",o=>{const q=o.get("actividad");q.addEventListener("success",()=>done(valid(q.result)));return q})}catch(e){}
+setTimeout(()=>done(null),1500);
+function save(){const a=state.actividad;a.ts=Date.now();const l=Object.values(a.builds).sort((x,y)=>y.at-x.at).slice(0,30);a.builds=Object.fromEntries(l.map(b=>[b.id,b]));a.recentSearches=a.recentSearches.slice(0,10);
+try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}if(loaded)store("actividad",a)}
+function keep(){touched=true;save();hist()}
+const idOf=x=>String(x.uniqueName||x.name);
+const byId=id=>C.find(i=>idOf(i)==id);
+const EXTRA={rifle:["Rifle Aptitude","Speed Trigger"],melee:["Condition Overload","Blood Rush"],frame:["Stretch","Continuity"]};
+function make(x){const p=plan(x);if(!p)return null;const w=x.category=="weapons",extra=w?EXTRA[cls(x)]||[]:catOf(x)=="Warframes"?EXTRA.frame:[];
+const gear=[...new Set([...p.list,...extra])].map(byEn).filter(Boolean).map(m=>({en:en(m),rank:m.fusionLimit??(m.levelStats?m.levelStats.length-1:null)}));
+return{id:idOf(x),itemId:idOf(x),nombre:clean(x),origen:"Calculada por stats",gear,rot:w?(p.t.startsWith("Estado")?"Mantén el fuego o los golpes para acumular estados y remata al objetivo.":"Apunta a puntos débiles y encadena bajas para sostener las acumulaciones."):"Activa tus habilidades según el combate y repón energía antes de quedarte sin ella.",count:0,at:Date.now()}}
+const TPL=[["Nikana Prime","Condition Overload:5,Blood Rush:10,Weeping Wounds:5,Organ Shatter:5,Berserker Fury:5,Primed Reach:10,Virulent Scourge:3,Vicious Frost:3,Melee Influence:5","Subir el multiplicador de combo rápido con ataques normales para escalar Blood Rush y Weeping Wounds, manteniendo estados previos en el objetivo para aprovechar Condition Overload."],
+["Volt Prime","Growing Power:5,Primed Continuity:10,Transient Fortitude:10,Blind Rage:10,Narrow Minded:10,Equilibrium:10,Capacitance:3,Rolling Guard:10,Molt Augmented:5,Arcane Energize:5","Activar Speed para movilidad y cadencia, colocar Electric Shield delante al disparar y usar Discharge con Capacitance para recargar escudos mientras escala Molt Augmented."],
+["Braton Prime","Serration:10,Galvanized Chamber:10,Critical Delay:5,Vital Sense:5,Malignant Force:3,Rime Rounds:3,Hunter Munitions:5,Primed Shred:10,Primary Merciless:5","Conseguir primeras bajas para cargar Galvanized Chamber y Primary Merciless, mantener disparos a la cabeza para aprovechar Critical Delay + Vital Sense y dejar que Hunter Munitions aplique Cortante junto con Viral."]];
+function templates(){let n=0;TPL.forEach(([name,mods,rot],i)=>{const id="tpl:"+name;if(state.actividad.builds[id])return;n++;
+state.actividad.builds[id]={id,itemId:id,nombre:name,origen:"Comunidad (plantilla de prueba)",com:true,autor:"Prueba local",gear:mods.split(",").map(m=>{const[en,r]=m.split(":");return{en,rank:+r}}),rot,count:0,at:3-i}});if(n)save()}
+const main1=n=>C.find(x=>!["mods","arcanes"].includes(x.category)&&en(x)==n);
+function seed(){if(!loaded)return;templates();if(!C.length||Object.values(state.actividad.builds).some(b=>b.origen=="Calculada por stats"))return;
+const prime=l=>l.find(x=>/Prime$/.test(en(x)))||l[0];
+const weap=C.filter(x=>x.category=="weapons"&&usable(x)&&["Armas primarias","Cuerpo a cuerpo","Armas secundarias"].includes(catOf(x)));
+const bp=weap.find(x=>en(x)=="Braton Prime")||prime(weap.filter(x=>catOf(x)=="Armas primarias"));
+const second=prime(weap.filter(x=>x!==bp&&catOf(x)=="Cuerpo a cuerpo"))||prime(weap.filter(x=>x!==bp));
+const frame=prime(C.filter(x=>catOf(x)=="Warframes"&&x.health!=null));
+const aw=prime(C.filter(x=>catOf(x)=="Archwings"&&x.health!=null))||prime(C.filter(x=>catOf(x)=="Archwings"&&x.category=="weapons"));
+const made=[bp,second,frame,aw].filter(x=>x&&!TPL.some(t=>t[0]==en(x))).map(make).filter(Boolean);if(!made.length)return;made.forEach((b,i)=>{b.at-=i;state.actividad.builds[b.id]=b});save()}
+function use(x){if(!x)return;const a=state.actividad,id=pending&&a.builds[pending]?pending:idOf(x);pending=null;
+const b=Object.hasOwn(a.builds,id)?a.builds[id]:make(x);if(!b)return;b.count=(+b.count||0)+1;b.at=Date.now();a.builds[b.id]=b;keep()}
+function recent(r){const l=state.actividad.recentSearches,a=l[0];if(a&&a.query===r.query&&a.itemId===r.itemId)return;l.unshift({...r,timestamp:Date.now()});keep()}
+const pic=(x,t)=>x&&/^https:/.test(x.imageUrl)?`<img class="mini" loading="lazy" alt="${esc(t)}" title="${esc(t)}" src="${esc(x.imageUrl)}">`:`<span class="mini ph" title="${esc(t)}">${esc(String(t).slice(0,2))}</span>`;
+const imp="";
+function hist(){hs.hidden=!!cur||!!($("xq")?.value||"").trim();if($("imp")?.open)return;seed();
+const a=state.actividad,com=b=>b.com||b.origen=="Comunidad",list=Object.values(a.builds).sort((x,y)=>com(y)-com(x)||(com(x)?y.at-x.at:y.count-x.count||y.at-x.at)).slice(0,8),rc=a.recentSearches.slice(0,8);
+hs.innerHTML=`<h2>Builds más usadas</h2>${list.map(b=>{const x=byId(b.itemId)||main1(b.nombre),g=(b.gear||[]).map(m=>({...m,x:byEn(m.en)}));return `<article class="bd"><button type="button" class="hb" data-item-id="${esc(x?idOf(x):b.itemId)}" data-build="${esc(b.id)}">${pic(x,b.nombre)}<span>${esc(b.nombre)}<br><small>${esc(b.origen)}${b.autor?" · "+esc(b.autor):""} · ${+b.count||0}×</small></span></button><div class="th">${g.map(m=>pic(m.x,m.x?clean(m.x):m.en)).join("")}</div><details><summary><small>Mods y rotación</small></summary><p><small>${g.map(m=>esc(m.x?clean(m.x):m.en)+(m.rank!=null?" r"+esc(m.rank):"")).join(" · ")||"Sin mods registrados"}</small></p><p><small>${esc(b.rot||"")}</small></p></details>${/^https:\/\//.test(b.link)?`<a class="wk" target="_blank" rel="noopener noreferrer" href="${esc(b.link)}">Ver original</a>`:""}</article>`}).join("")||"<p><small>Cargando el catálogo para armar tus builds…</small></p>"}${imp}`+
+(rc.length?`<h2>Buscados recientemente</h2>${rc.map(r=>r.itemId?`<button type="button" class="hb" data-item-id="${esc(r.itemId)}"><span>${esc(r.nombre)}</span></button>`:`<button type="button" class="hb" data-recent-query="${esc(r.query)}"><span>⌕ ${esc(r.query)}</span></button>`).join("")}`:"")+
+`<button type="button" id="hc">${ask?"¿Confirmar?":"Limpiar historial"}</button>`}
+const query=()=>{const q=($("xq")?.value||"").trim();if(q.length>=2)recent({query:q})};
+$("xq")?.addEventListener("change",query);
+$("xr")?.addEventListener("click",e=>{const t=e.target.closest("[data-item-id]"),x=t&&byId(t.dataset.itemId);if(!x)return;query();recent({itemId:idOf(x),nombre:clean(x)})});
+hs.addEventListener("focusin",e=>{const l=$("eqs");if(e.target.id=="ie"&&l&&!l.children.length)l.innerHTML=C.filter(x=>!["mods","arcanes"].includes(x.category)).map(x=>`<option value="${esc(clean(x))}">`).join("")});
+hs.addEventListener("click",e=>{if(e.target.closest("#ib")){const link=($("il")?.value||"").trim(),name=($("ie")?.value||"").trim().toLowerCase(),x=C.find(i=>!["mods","arcanes"].includes(i.category)&&clean(i).toLowerCase()==name);
+if(!/^https:\/\/\S+$/.test(link)){toast("Pega un enlace que empiece con https://");return}if(!x){toast("Elige un equipo del catálogo");return}
+const gear=($("im2")?.value||"").split("\n").map(v=>v.trim()).filter(Boolean).slice(0,12).map(v=>{const m=C.find(i=>["mods","arcanes"].includes(i.category)&&[clean(i),en(i)].some(n=>n.toLowerCase()==v.toLowerCase()));return{en:m?en(m):v,rank:null}});
+const id="imp:"+Date.now();state.actividad.builds[id]={id,itemId:idOf(x),nombre:clean(x),origen:"Comunidad",link,gear,rot:($("ir2")?.value||"").slice(0,600),count:1,at:Date.now()+1};$("imp").open=false;keep();toast("Build importada");return}
+if(e.target.closest("#hc")){if(!ask){ask=true;hist();return}ask=false;touched=true;state.actividad=fresh();seed();save();hist();return}ask=false;
+const q=e.target.closest("[data-recent-query]");if(q){if($("xq")){$("xq").value=q.dataset.recentQuery;lim=30;cat();$("xq").focus();scrollTo(0,0)}return}
+const t=e.target.closest("[data-item-id]");if(!t)return;const x=byId(t.dataset.itemId);if(!x){toast("Ese objeto no está en el catálogo cargado");return}pending=t.dataset.build||null;historyStack.push({view,y:scrollY});render(x)});
+hs.addEventListener("error",e=>{if(e.target.tagName=="IMG"){const f=document.createElement("span");f.className="mini ph";f.textContent=(e.target.alt||"").slice(0,2);e.target.replaceWith(f)}},true);
+const cat0=cat;cat=()=>{cat0();hist()};
+const render1=render;render=x=>{render1(x);use(x)};
+rec.addEventListener("click",e=>{if(e.target.closest("#ar")&&cur)use(cur)});
+$("pub")?.addEventListener("click",()=>{if($("ti")?.value.trim())use(C.find(i=>i.category=="weapons"&&clean(i)==W.name))});
+const cta0=cta;cta=()=>{cta0();if(view=="home"&&C.length&&!sy){V.load?.classList.remove("on");if($("cta"))$("cta").innerHTML=`${warn?`<small>${warn}</small><br>`:""}<button type="button" id="cl">Catálogo cargado: ${C.length} fichas · Actualizar ▸</button>`}};
+$("cta")?.addEventListener("click",e=>{if(e.target.closest("#cl"))sync()});
+const go2=go;go=v=>{ask=false;go2(v);hist()};
+const SK="sinergias_aprendidas_v1",CK="forja_wf_comunidad_v1",SV="forja_wf_servidor";
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let com=ls(CK)||[],pesos=ls(SK)||{},frames=[],shot="",dirty=false;
+const dbGet=(k,f)=>{try{idb("readonly",o=>{const q=o.get(k);q.addEventListener("success",()=>{if(q.result&&!dirty){f(q.result);if(cur)motor(cur)}});return q})}catch(e){}};
+dbGet("comunidad",v=>com=v.list||com);dbGet(SK,v=>pesos=v);
+const persist=()=>{dirty=true;com=com.slice(0,50);ls(CK,com);ls(SK,pesos);store("comunidad",{list:com});store(SK,pesos)};
+const low=v=>String(v).toLowerCase();
+const isGear=x=>["mods","arcanes"].includes(x.category);
+const kind=x=>x.category=="sentinels"?"compañero":x.category=="weapons"?cls(x)||catOf(x):catOf(x)=="Archwings"?"archwing":"frame";
+const profile=x=>{if(x.category=="sentinels")return"compañero";if(x.category!="weapons")return(x.armor||0)>=200?"tanque":"habilidad";const t=plan(x)?.t||"";return t.startsWith("Híbrido")?"híbrido":t.startsWith("Crítico")?"crítico":t.startsWith("Cadencia")?"cadencia":"estado"};
+const findIn=(text,pool)=>{let t=" "+low(text)+" ";const out=[];pool.flatMap(x=>[...new Set([en(x),clean(x)])].map(n=>[low(n),x])).sort((a,b)=>b[0].length-a[0].length).forEach(([n,x])=>{if(n.length<3)return;const m=new RegExp("(^|[^\\p{L}])"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^\\p{L}])","u").exec(t);if(!m||out.some(o=>o.x===x))return;const r=/^\s*\(?\s*(?:rango|rank|r)\s*(\d+)/.exec(t.slice(m.index+m[1].length+n.length));out.push({x,rank:r?+r[1]:null});t=t.replace(n,"§")});return out};
+function verify(x,gear,num,type){if(!num)return["Parcial / revisar buffs","Falta la cifra mostrada."];
+if(x.category!="weapons"||!usable(x)||cls(x)!="rifle")return["Parcial / revisar buffs","La calculadora solo verifica rifles primarios."];
+const miss=gear.filter(g=>!modId(g.x)).map(g=>clean(g.x));if(miss.length)return["Parcial / revisar buffs","Sin calcular: "+miss.join(", ")+"."];
+const mods=Object.fromEntries(gear.map(g=>{const id=modId(g.x),m=M.find(m=>m[0]==id);return[id,Math.min(m[3],g.rank??m[3])]}));
+const r=calc({mods,gs:5,ms:12,fr:0,fa:0,w:{name:clean(x),dmg:dmg(x),cc:x.criticalChance,cd:x.criticalMultiplier||1,sc:x.procChance||0,fr:x.fireRate,mag:x.magazineSize||1e9,rl:x.reloadTime||0}});
+const v=type=="base"?r.hit:type=="crit"?r.hit*r.cd:r.shot,d=Math.abs(num-v)/v*100;
+return d<=15?["Verificada",`Desviación ${f1(d)}% con acumulaciones al máximo.`]:["Parcial / revisar buffs",`Desviación ${f1(d)}%: revisa buffs, habilidades o parche.`]}
+function learn(x,gear,patch){const k=[kind(x),profile(x),patch||"sin parche"].join("|"),w=pesos[k]=pesos[k]||{m:{},p:{}},n=gear.map(g=>en(g.x)).sort();
+n.forEach((a,i)=>{w.m[a]=(w.m[a]||0)+1;n.slice(i+1).forEach(b=>w.p[a+"+"+b]=(w.p[a+"+"+b]||0)+1)})}
+function engine(x){const k=kind(x),pf=profile(x),W8={},P={};let n=0;
+for(const[key,w]of Object.entries(pesos)){const[a,b]=key.split("|");if(a!=k||b!=pf)continue;for(const i in w.m){W8[i]=(W8[i]||0)+w.m[i];n++}for(const i in w.p)P[i]=(P[i]||0)+w.p[i]}
+const base=k=="compañero"?["Enhanced Vitality","Calculated Redirection","Metal Fiber"]:plan(x)?.list||[];
+const other=m=>{const c=low(m.compatName||"");return c&&c!=low(en(x))&&c!=low(clean(x))&&C.some(i=>i.health!=null&&low(en(i))==c)};
+let pool=[...new Set([...base,...Object.keys(W8)])].map(byEn).filter(m=>m&&!other(m));const sel=[];
+const sc=m=>{const i=base.indexOf(en(m));return(i<0?0:10-i*.5)+3*(W8[en(m)]||0)+sel.reduce((s,o)=>s+(P[[en(o),en(m)].sort().join("+")]||0),0)};
+let mods=0,arc=0;while(pool.length){pool.sort((a,b)=>sc(b)-sc(a));const m=pool.shift();if(m.category=="arcanes"){if(arc++<2)sel.push(m)}else if(mods++<8)sel.push(m)}
+return{pf,sel,why:`Perfil ${pf}: estadísticas base${n?" y "+n+" pesos de builds verificadas":"; todavía sin builds verificadas"}.`}}
+function applyGear(gear){if(!cur||cur.category!="weapons"||cls(cur)!="rifle"||!usable(cur)){toast("La calculadora no computa estos mods todavía");return}
+const ids=new Map(gear.map(g=>[modId(g.x),g.rank]).filter(a=>a[0]));M.forEach(m=>{const a=$("on_"+m[0]),r=$("r_"+m[0]);if(a)a.checked=ids.has(m[0]);if(r)r.value=Math.min(m[3],ids.get(m[0])??m[3])});buffs();kpi();cards();use(cur);toast(`${ids.size} de ${gear.length} piezas aplicadas`)}
+const mot=document.createElement("div");rec.before(mot);let shown=[],mine=null;
+const names=g=>g.map(a=>`<span class="tag">${esc(clean(a.x))}${a.rank!=null?" r"+a.rank:""}</span>`).join("");
+function motor(x){if(x.category!="weapons"&&x.health==null){mot.innerHTML="";rec.hidden=false;return}rec.hidden=true;
+shown=[...com.filter(b=>b.equipo==en(x)),...TPL.filter(t=>t[0]==en(x)).map(t=>({red:"Plantilla de prueba",estado:"Sin verificar",gear:t[1].split(",").map(s=>{const[n,r]=s.split(":");return{en:n,rank:+r}})}))].map(b=>({...b,g:b.gear.map(g=>({x:byEn(g.en),rank:g.rank})).filter(g=>g.x)}));
+mine=engine(x);
+mot.innerHTML=`<h2>Builds de comunidad</h2>${shown.map((b,i)=>`<div class="bd"><small>${esc(b.red)} · <b>${esc(b.estado)}</b>${b.nota?" · "+esc(b.nota):""}</small><p>${names(b.g)}</p><button type="button" data-load="${i}">Cargar</button>${/^https:\/\//.test(b.link)?`<a class="wk" target="_blank" rel="noopener noreferrer" href="${esc(b.link)}">Original</a>`:""}</div>`).join("")||"<p><small>Todavía no hay builds de este equipo.</small></p>"}
+<h2>Recomendada por el motor</h2><p>${names(mine.sel.map(m=>({x:m})))||"<small>Sin mods compatibles en el catálogo para proponer.</small>"}</p><p><small>${esc(mine.why)} Orientativa: no comprueba capacidad ni polaridades.</small></p>${mine.sel.length?'<button type="button" id="am">Aplicar</button>':""}`}
+mot.addEventListener("click",e=>{const l=e.target.closest("[data-load]");if(l)applyGear(shown[l.dataset.load].g);if(e.target.closest("#am"))applyGear(mine.sel.map(m=>({x:m,rank:null})))});
+const ap=document.createElement("details");ap.id="ap";box.append(ap);
+ap.innerHTML=`<summary>Aportar build de red social</summary><select id="an"><option>Reddit</option><option>TikTok</option><option>Instagram</option><option>Otra</option></select><input class="w" id="al" type="url" placeholder="Enlace público (opcional)">
+<textarea id="at" rows="6" placeholder="Pega el texto: Equipo, Mods (rango), Arcanos"></textarea><label>Número de daño mostrado <input type="number" id="av" min="0"></label><select id="ak"><option value="crit">Golpe crítico</option><option value="base">Golpe sin crítico</option><option value="avg">Promedio por disparo</option></select><input class="w" id="av2" placeholder="Parche (opcional)">
+<label>Foto <input type="file" id="af" accept="image/*"></label><label>Video corto <input type="file" id="avf" accept="video/*"></label><div id="apv" class="th"></div>
+<details><summary><small>Servidor de análisis (opcional)</small></summary><input class="w" id="as" type="url" placeholder="https://tu-servidor"><button type="button" id="asend">Analizar con mi servidor</button><br><small>Envía el texto, la foto y los fotogramas a esa dirección.</small></details>
+<button type="button" id="avr">Verificar y guardar</button><p id="ares" role="status"><small>Sin servidor, la foto y el video no se leen: escribe los datos en el texto.</small></p>`;
+if($("as"))$("as").value=ls(SV)||"";
+const say=t=>{if($("ares"))$("ares").textContent=t};
+const thumbs=()=>{if($("apv"))$("apv").innerHTML=[shot,...frames].filter(Boolean).map(u=>`<img width="72" alt="Vista previa" src="${u}">`).join("")};
+const small=(src,w,h)=>{const k=Math.min(1,960/w),c=document.createElement("canvas");c.width=w*k;c.height=h*k;c.getContext("2d").drawImage(src,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7)};
+$("af")?.addEventListener("change",e=>{const f=e.target.files[0];shot="";if(!f)return thumbs();const i=new Image();i.onload=()=>{shot=small(i,i.width,i.height);URL.revokeObjectURL(i.src);thumbs()};i.onerror=()=>say("No se pudo leer la foto.");i.src=URL.createObjectURL(f)});
+$("avf")?.addEventListener("change",async e=>{const f=e.target.files[0];frames=[];thumbs();if(!f)return;const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=URL.createObjectURL(f);
+const wait=n=>new Promise((ok,no)=>{v.addEventListener(n,ok,{once:true});v.addEventListener("error",no,{once:true});setTimeout(no,8000)});
+try{await wait("loadeddata");const d=Number.isFinite(v.duration)?v.duration:0;if(!d)throw 0;for(let i=1;i<=4;i++){v.currentTime=d*i/5;await wait("seeked");frames.push(small(v,v.videoWidth,v.videoHeight))}}catch(x){say("No se pudieron extraer todos los fotogramas de ese video.")}URL.revokeObjectURL(v.src);thumbs()});
+$("asend")?.addEventListener("click",async()=>{const base=($("as")?.value||"").trim().replace(/\/$/,"");if(!/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:\/])/.test(base+"/")){say("Escribe la dirección https:// de tu servidor.");return}ls(SV,base);say("Analizando…");
+try{const r=await fetch(base+"/api/analizar-build",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({red:$("an").value,enlace:$("al").value,texto:$("at").value,parche:$("av2").value,imagenes:[shot,...frames].filter(Boolean)}),signal:AbortSignal.timeout(60000)});if(!r.ok)throw 0;const d=await r.json(),line=a=>(a||[]).map(m=>typeof m=="string"?m:m.nombre+(m.rango!=null?" (rango "+m.rango+")":"")).join(", ");
+$("at").value=`Equipo: ${d.equipo||""}\nMods: ${line(d.mods)}\nArcanos: ${line(d.arcanos)}`;if(d.numeroMostrado)$("av").value=d.numeroMostrado;say("Revisa lo detectado y toca Verificar y guardar.")}catch(x){say("El servidor no respondió como se esperaba. Puedes seguir en modo local.")}});
+$("avr")?.addEventListener("click",()=>{const text=$("at")?.value||"",eq=/equipo\s*:\s*(.+)/i.exec(text),equip=findIn(eq?eq[1]:text,C.filter(i=>!isGear(i)))[0]?.x;if(!equip){say("No reconozco el equipo. Escribe “Equipo: nombre” como figura en el catálogo.");return}
+const gear=findIn(text,C.filter(isGear));if(!gear.length){say("No reconozco ningún mod ni arcano del catálogo.");return}
+const[estado,nota]=verify(equip,gear,+$("av").value,$("ak").value),link=/^https:\/\/\S+$/.test($("al").value.trim())?$("al").value.trim():"",patch=$("av2").value.trim().slice(0,20);
+const b={id:"com:"+Date.now(),equipo:en(equip),red:$("an").value,link,parche:patch,estado,nota,gear:gear.map(g=>({en:en(g.x),rank:g.rank}))};
+com.unshift(b);if(estado=="Verificada")learn(equip,gear,patch);persist();
+state.actividad.builds[b.id]={id:b.id,itemId:idOf(equip),nombre:clean(equip),origen:"Comunidad · "+b.red+" · "+estado,com:true,link,gear:b.gear,rot:text.slice(0,600),count:1,at:Date.now()};keep();say(`${estado}. ${nota} Piezas reconocidas: ${gear.length}.`)});
+const h0=hist;hist=()=>{h0();ap.hidden=hs.hidden};
+const leave2=leave;leave=()=>{leave2();mot.innerHTML=""};
+const render2=render;render=x=>{render2(x);motor(x)};
+cat();
+draw();list();go("home");
+});
+</script></body></html>
