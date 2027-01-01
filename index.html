@@ -893,7 +893,7 @@ const render2=render;render=x=>{render2(x);motor(x)};
 cat();
 draw();list();go("home");
 });
-</script> <style id="wf-icons-css">
+<style id="wf-icons-css">
   #xc button {
     display: inline-flex;
     align-items: center;
@@ -902,17 +902,26 @@ draw();list();go("home");
     transition: background .15s ease, border-color .15s ease, color .15s ease;
   }
   #xc button svg {
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
     flex: none;
-    opacity: .78;
+    opacity: .85;
   }
   #xc button.act svg {
     opacity: 1;
     filter: drop-shadow(0 0 6px color-mix(in srgb, var(--g) 55%, transparent));
   }
   .ir {
+    justify-content: flex-start !important;
+    gap: 12px;
     transition: background .14s ease, padding-left .14s ease, border-color .14s ease;
+  }
+  .ir .wf-row-ico {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    color: var(--g);
+    opacity: .92;
   }
   .ir:hover,
   .ir:active {
@@ -923,40 +932,86 @@ draw();list();go("home");
 
 <script id="wf-icons-js">
 (() => {
-  const ICONOS = [
-    [/warframe/i, '<path d="M12 2 6.5 6.5 5 14l7 8 7-8-1.5-7.5L12 2Z"/><path d="M9 10.5 12 12l3-1.5M12 12v5"/>'],
-    [/primari/i, '<path d="M2 11h14l3-2h3v3h-3l-2 2h-4l-1.5 4H8.5l1-4H5l-2 2H1.5l1.5-3.5L2 11Z"/>'],
-    [/secundari/i, '<path d="M4 7h13l2 2v2h-5l-1.5 6H9l1.2-6H5L4 9V7Z"/>'],
-    [/cuerpo|melee/i, '<path d="M19 3 9.5 12.5M6 10l8 8M4.5 19.5 8 16M15 3h6v6"/>'],
-    [/archwing/i, '<path d="M12 7v12M12 10 3 5l2.5 8L12 14M12 10l9-5-2.5 8L12 14"/>'],
-    [/compa|centinel|pet/i, '<path d="M12 4a5 5 0 0 1 5 5v3l2 3H5l2-3V9a5 5 0 0 1 5-5Z"/><circle cx="12" cy="10" r="1.4"/><path d="M9 19h6"/>'],
-    [/mod/i, '<path d="M12 2.5 20 7v10l-8 4.5L4 17V7l8-4.5Z"/><path d="M12 7.5 16 12l-4 4.5L8 12l4-4.5Z"/>'],
-    [/arcan/i, '<path d="M12 2 20 12l-8 10L4 12 12 2Z"/><circle cx="12" cy="12" r="2.6"/>'],
+  const NS = ["ht", "tp://", "www.", "w3", ".org", "/2000/svg"].join("");
+  const GLIFOS = [
+    [
+      /warframe/i,
+      '<path d="M4 6.5 9.2 9 12 6l2.8 3L20 6.5l-2.6 8.6L12 20l-5.4-4.9L4 6.5Zm4.2 3.7 1.2 4.1 2.6 2.3 2.6-2.3 1.2-4.1-2.5 1.3L12 10.1l-1.3 1.4-2.5-1.3Z"/>',
+    ],
+    [
+      /primari/i,
+      '<path d="M18.6 3.4 20.6 5.4 17.8 8.2l1.1 1.1-1.6 1.6-1.1-1.1-5.1 5.1 1 2.8-1.9 1.9-1.4-3.2-2.6 2.6-1.8-1.8 2.8-2.8-1.4-1.4 1.5-1.5 1.4 1.4 6.8-6.8-.9-.9 1.6-1.6.9.9 1.3-1.3Z"/>',
+    ],
+    [
+      /secundari/i,
+      '<path d="M16.2 4.2 19.8 7.8l-5.4 5.4 1.5 4.8-2.8 1.4-1.9-4.5-2.1 2.1-2.1-2.1 2.4-2.4-1.4-1.4 5.9-5.9 1.1 1.1 1.2-2.1ZM11.8 10.6a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"/>',
+    ],
+    [
+      /cuerpo|melee/i,
+      '<path d="M12.2 3.2A8.8 8.8 0 0 1 18.8 18l-1.8-1.8a6.3 6.3 0 0 0-4.8-10.4V3.2ZM6.3 8.1l10.6 10.6-1.4 1.4-2.1-2.1-1.8 1.8-1.3-1.3 1.8-1.8L4.9 9.5l1.4-1.4Z"/>',
+    ],
+    [
+      /archwing/i,
+      '<path d="M2 7.5 9.6 10 12 6.8 14.4 10 22 7.5l-4.2 6.2h-3.6L12 18.5l-2.2-4.8H6.2L2 7.5Z"/>',
+    ],
+    [
+      /compa|centinel|pet/i,
+      '<path d="M7.2 4.2 10 7.6a7.6 7.6 0 0 1 4 0l2.8-3.4 1.5 5.2c.6 1.2.9 2.5.9 3.8 0 3.7-3.2 6.6-7.2 6.6s-7.2-2.9-7.2-6.6c0-1.3.3-2.6.9-3.8l1.5-5.2ZM9.4 12.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Zm5.2 0a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"/>',
+    ],
+    [
+      /mod/i,
+      '<path d="M12 2.4 20.2 7.1v9.8L12 21.6l-8.2-4.7V7.1L12 2.4Zm0 4.4L7.8 12l4.2 5.2 4.2-5.2L12 6.8Z"/>',
+    ],
+    [
+      /arcan/i,
+      '<path d="M12 2 20 12l-8 10L4 12 12 2Zm0 6.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z"/>',
+    ],
   ];
 
-  function ponerIconos() {
+  function crearSvg(paths, clase) {
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "currentColor");
+    svg.setAttribute("aria-hidden", "true");
+    if (clase) svg.setAttribute("class", clase);
+    svg.setAttribute("data-wf", "1");
+    svg.innerHTML = paths;
+    return svg;
+  }
+
+  function buscarGlifo(texto) {
+    const found = GLIFOS.find(([re]) => re.test(texto || ""));
+    return found ? found[1] : null;
+  }
+
+  function actualizarIconos() {
     document.querySelectorAll("#xc button").forEach((btn) => {
       if (btn.querySelector("svg[data-wf]")) return;
-      const texto = btn.textContent || "";
-      const match = ICONOS.find(([re]) => re.test(texto));
-      if (!match) return;
-      const svg = document.createElementNS("http://w3.org", "svg");
-      svg.setAttribute("viewBox", "0 0 24 24");
-      svg.setAttribute("fill", "none");
-      svg.setAttribute("stroke", "currentColor");
-      svg.setAttribute("stroke-width", "1.8");
-      svg.setAttribute("stroke-linecap", "round");
-      svg.setAttribute("stroke-linejoin", "round");
-      svg.setAttribute("data-wf", "1");
-      svg.innerHTML = match[1];
-      btn.prepend(svg);
+      const paths = buscarGlifo(btn.textContent);
+      if (paths) btn.prepend(crearSvg(paths, ""));
+    });
+
+    const activo = document.querySelector("#xc button.act");
+    const catTexto = activo ? activo.textContent : "";
+    const pathsFila = buscarGlifo(catTexto);
+    if (!pathsFila) return;
+
+    document.querySelectorAll(".ir").forEach((fila) => {
+      const actual = fila.querySelector("svg.wf-row-ico");
+      if (actual && actual.dataset.cat === catTexto) return;
+      if (actual) actual.remove();
+      const svg = crearSvg(pathsFila, "wf-row-ico");
+      svg.dataset.cat = catTexto;
+      fila.prepend(svg);
     });
   }
 
   const iniciar = () => {
-    ponerIconos();
-    const obs = new MutationObserver(ponerIconos);
-    obs.observe(document.body, { childList: true, subtree: true });
+    actualizarIconos();
+    new MutationObserver(actualizarIconos).observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
   };
 
   if (document.readyState === "loading") {
