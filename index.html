@@ -853,7 +853,7 @@ draw();list();go("home");
 
 <script id="wf-icons-js">
 (() => {
-  const NS = ["ht", "tp://", "www.", "w3", ".org", "/2000/svg"].join("");  
+  const NS = ["ht", "tp://", "www.", "w3", ".org", "/2000/svg"].join("");
   const CDN_JSD = ["ht", "tps://", "cdn.", "jsdelivr", ".net", "/npm/warframe-items@latest/data/json/"].join("");
   const CDN_STAT = ["ht", "tps://", "cdn.", "warframestat", ".us", "/img/"].join("");
   const CDN_RAW = ["ht", "tps://", "raw.", "githubusercontent", ".com", "/WFCD/warframe-items/master/data/img/"].join("");
@@ -916,7 +916,7 @@ draw();list();go("home");
     return found ? found[1] : GLIFOS[0][1];
   }
 
-  function buscarImageName(nombre) {
+  function buscarUrls(nombre) {
     const k = norm(nombre);
     if (!k) return null;
     if (imgMap.has(k)) return imgMap.get(k);
@@ -928,17 +928,23 @@ draw();list();go("home");
     return null;
   }
 
-  function montarImagen(box, imageName, alt, glifoPaths) {
+  function montarImagen(box, candidatos, alt, glifoPaths) {
+    const lista = Array.isArray(candidatos) ? candidatos.filter(Boolean) : [];
+    if (!lista.length) {
+      if (!box.querySelector("svg")) box.appendChild(crearSvg(glifoPaths));
+      return;
+    }
     const img = document.createElement("img");
     img.alt = alt;
     img.loading = "lazy";
     img.decoding = "async";
-    let proboRaw = false;
-    img.src = CDN_JSD + "img/" + encodeURIComponent(imageName);
+    img.referrerPolicy = "no-referrer";
+    let idx = 0;
+    img.src = lista[idx];
     img.onerror = () => {
-      if (!proboRaw) {
-        proboRaw = true;
-        img.src = CDN_RAW + encodeURIComponent(imageName);
+      idx += 1;
+      if (idx < lista.length) {
+        img.src = lista[idx];
         return;
       }
       img.remove();
@@ -951,10 +957,10 @@ draw();list();go("home");
   function decorarCasilla(fila, glifoPaths) {
     if (fila.dataset.wfTile === "1") {
       const box = fila.querySelector(".wf-thumb-box");
-      const imageName = buscarImageName(fila.dataset.wfName || "");
-      if (box && imageName && !box.querySelector("img") && box.dataset.wfTried !== imageName) {
-        box.dataset.wfTried = imageName;
-        montarImagen(box, imageName, fila.dataset.wfName || "", glifoPaths);
+      const urls = buscarUrls(fila.dataset.wfName || "");
+      if (box && urls && !box.querySelector("img") && box.dataset.wfTried !== "1") {
+        box.dataset.wfTried = "1";
+        montarImagen(box, urls, fila.dataset.wfName || "", glifoPaths);
       }
       return;
     }
@@ -970,16 +976,16 @@ draw();list();go("home");
 
     const box = document.createElement("div");
     box.className = "wf-thumb-box";
-    const imageName = buscarImageName(nombre);
+    const urls = buscarUrls(nombre);
     if (prevSrc) {
       const img = document.createElement("img");
       img.src = prevSrc;
       img.alt = nombre;
       img.loading = "lazy";
       box.appendChild(img);
-    } else if (imageName) {
-      box.dataset.wfTried = imageName;
-      montarImagen(box, imageName, nombre, glifoPaths);
+    } else if (urls) {
+      box.dataset.wfTried = "1";
+      montarImagen(box, urls, nombre, glifoPaths);
     } else {
       box.appendChild(crearSvg(glifoPaths));
     }
@@ -1000,7 +1006,7 @@ draw();list();go("home");
       }
     });
 
-    let filas = Array.from(document.querySelectorAll(".ir"));
+    const filas = Array.from(document.querySelectorAll(".ir"));
     if (!filas.length && !autoAbierto) {
       const primerCat = document.querySelector("#xc button");
       if (primerCat) {
