@@ -853,8 +853,9 @@ draw();list();go("home");
 
 <script id="wf-icons-js">
 (() => {
-  const NS = ["ht", "tp://", "www.", "w3", ".org", "/2000/svg"].join("");
-  const CDN_JSD = ["ht", "tps://", "cdn.", "jsdelivr", ".net", "/npm/warframe-items@latest/data/"].join("");
+  const NS = ["ht", "tp://", "www.", "w3", ".org", "/2000/svg"].join("");  
+  const CDN_JSD = ["ht", "tps://", "cdn.", "jsdelivr", ".net", "/npm/warframe-items@latest/data/json/"].join("");
+  const CDN_STAT = ["ht", "tps://", "cdn.", "warframestat", ".us", "/img/"].join("");
   const CDN_RAW = ["ht", "tps://", "raw.", "githubusercontent", ".com", "/WFCD/warframe-items/master/data/img/"].join("");
   const ARCHIVOS = [
     "Warframes.json",
@@ -1060,18 +1061,31 @@ draw();list();go("home");
   async function cargarImagenesWFCD() {
     for (const file of ARCHIVOS) {
       try {
-        const res = await fetch(CDN_JSD + "json/" + file);
+        const res = await fetch(CDN_JSD + file);
         if (!res.ok) continue;
         const list = await res.json();
         if (!Array.isArray(list)) continue;
         for (const it of list) {
-          if (!it || !it.imageName) continue;
+          if (!it) continue;
           const k = norm(it.name);
-          if (k && !imgMap.has(k)) imgMap.set(k, it.imageName);
+          if (!k || imgMap.has(k)) continue;
+          const urls = [];
+          if (it.imageName) {
+            const enc = encodeURIComponent(it.imageName);
+            urls.push(CDN_STAT + enc);
+            urls.push(CDN_RAW + enc);
+          }
+          if (typeof it.wikiaThumbnail === "string" && it.wikiaThumbnail.startsWith("http")) {
+            urls.push(it.wikiaThumbnail);
+          }
+          if (urls.length) imgMap.set(k, urls);
         }
       } catch (_) {}
     }
-    programar(80);
+    document.querySelectorAll(".wf-thumb-box").forEach((b) => {
+      delete b.dataset.wfTried;
+    });
+    programar(60);
   }
 
   const iniciar = () => {
